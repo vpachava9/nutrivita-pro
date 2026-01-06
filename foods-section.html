@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NutriVita Pro - Complete Food Database</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #0a0f1a;
+            --bg-card: #141b2d;
+            --bg-card-hover: #1a2440;
+            --accent-gold: #d4af37;
+            --accent-green: #22c55e;
+            --accent-blue: #3b82f6;
+            --accent-purple: #a855f7;
+            --accent-rose: #f43f5e;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --border-color: #1e293b;
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            min-height: 100vh;
+        }
+        
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            padding: 20px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .logo-icon { font-size: 32px; }
+        
+        .logo-text {
+            font-family: 'Playfair Display', serif;
+            font-size: 28px;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--accent-gold), #f4e4bc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .nav-tabs {
+            display: flex;
+            gap: 8px;
+            background: rgba(0,0,0,0.3);
+            padding: 6px;
+            border-radius: 16px;
+        }
+        
+        .nav-tab {
+            padding: 12px 24px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+        
+        .nav-tab:hover {
+            background: rgba(255,255,255,0.05);
+            color: var(--text-primary);
+        }
+        
+        .nav-tab.active {
+            background: linear-gradient(135deg, var(--accent-gold), #f4d03f);
+            color: #000;
+            font-weight: 600;
+        }
+        
+        .main-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 32px 24px;
+        }
+        
+        .page-title {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+        
+        .page-title h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 42px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            background: linear-gradient(135deg, #fff, var(--accent-gold));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .page-title p {
+            color: var(--text-secondary);
+            font-size: 16px;
+        }
+        
+        .stats-bar {
+            display: flex;
+            justify-content: center;
+            gap: 32px;
+            margin-bottom: 32px;
+            flex-wrap: wrap;
+        }
+        
+        .stat-item {
+            background: var(--bg-card);
+            padding: 16px 32px;
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+            text-align: center;
+        }
+        
+        .stat-number {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--accent-gold);
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+        
+        .category-filter {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-bottom: 32px;
+        }
+        
+        .category-btn {
+            padding: 10px 20px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 13px;
+            transition: all 0.3s ease;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .category-btn:hover {
+            border-color: var(--accent-gold);
+            color: var(--text-primary);
+        }
+        
+        .category-btn.active {
+            background: linear-gradient(135deg, var(--accent-gold), #f4d03f);
+            color: #000;
+            border-color: var(--accent-gold);
+        }
+        
+        .search-box {
+            max-width: 400px;
+            margin: 0 auto 32px;
+        }
+        
+        .search-input {
+            width: 100%;
+            padding: 14px 20px;
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-card);
+            color: var(--text-primary);
+            font-size: 15px;
+        }
+        
+        .search-input:focus {
+            outline: none;
+            border-color: var(--accent-gold);
+        }
+        
+        /* 3 CARDS PER ROW LAYOUT */
+        .foods-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+        }
+        
+        @media (max-width: 1100px) {
+            .foods-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        
+        @media (max-width: 700px) {
+            .foods-grid { grid-template-columns: 1fr; }
+        }
+        
+        .food-card {
+            background: var(--bg-card);
+            border-radius: 20px;
+            padding: 24px;
+            border: 1px solid var(--border-color);
+            transition: all 0.3s ease;
+            animation: fadeInUp 0.5s ease forwards;
+        }
+        
+        .food-card:hover {
+            transform: translateY(-6px);
+            border-color: var(--accent-gold);
+            box-shadow: 0 16px 48px rgba(212, 175, 55, 0.15);
+        }
+        
+        .food-card-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+        
+        .food-card-emoji {
+            font-size: 42px;
+            width: 70px;
+            height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, rgba(212, 175, 55, 0.15), rgba(212, 175, 55, 0.05));
+            border-radius: 16px;
+            flex-shrink: 0;
+        }
+        
+        .food-card-info {
+            flex: 1;
+            min-width: 0;
+        }
+        
+        .food-card-info h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 4px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        .food-card-info p {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+        
+        .food-card-calories {
+            text-align: right;
+            flex-shrink: 0;
+        }
+        
+        .food-card-calories span {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--accent-gold);
+        }
+        
+        .food-card-calories small {
+            display: block;
+            font-size: 11px;
+            color: var(--text-secondary);
+        }
+        
+        /* IMPROVED PIE CHART */
+        .pie-chart-container {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .pie-chart-wrapper {
+            flex-shrink: 0;
+        }
+        
+        .pie-chart {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            position: relative;
+        }
+        
+        .pie-chart-center {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 45px;
+            height: 45px;
+            background: var(--bg-card);
+            border-radius: 50%;
+        }
+        
+        .nutrient-legend {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            min-width: 0;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 11px;
+        }
+        
+        .legend-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+        
+        .legend-text {
+            color: var(--text-secondary);
+            flex: 1;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        .legend-value {
+            font-weight: 600;
+            color: var(--text-primary);
+            flex-shrink: 0;
+        }
+        
+        .food-tags {
+            display: flex;
+            gap: 6px;
+            margin-top: 12px;
+            flex-wrap: wrap;
+        }
+        
+        .food-tag {
+            padding: 4px 10px;
+            background: rgba(212, 175, 55, 0.1);
+            border-radius: 20px;
+            font-size: 10px;
+            color: var(--accent-gold);
+        }
+        
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--bg-dark); }
+        ::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--accent-gold); }
+
+
+        /* Logo styles */
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.logo-icon {
+    width: 36px;
+    height: 36px;
+    object-fit: contain;
+}
+
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useMemo } = React;
+
+        // ============ COMPREHENSIVE 160+ FOODS DATABASE ============
+        const allFoods = [
+            // ===== PROTEINS (25 items) =====
+            { id: 1, name: "Chicken Breast", emoji: "🍗", category: "proteins", serving: "100g", calories: 165, tags: ["High Protein", "Lean"], nutrients: [{ name: "Protein", value: 58, color: "#E53935" }, { name: "B3 Niacin", value: 14, color: "#7B1FA2" }, { name: "B6", value: 10, color: "#9C27B0" }, { name: "Selenium", value: 8, color: "#FF9800" }, { name: "Phosphorus", value: 6, color: "#4CAF50" }, { name: "B12", value: 4, color: "#E91E63" }] },
+            { id: 2, name: "Salmon", emoji: "🐟", category: "proteins", serving: "100g", calories: 208, tags: ["Omega-3", "Heart Healthy"], nutrients: [{ name: "Protein", value: 35, color: "#E53935" }, { name: "Omega-3", value: 28, color: "#0288D1" }, { name: "B12", value: 15, color: "#E91E63" }, { name: "Vitamin D", value: 10, color: "#FFC107" }, { name: "Selenium", value: 7, color: "#FF9800" }, { name: "B6", value: 5, color: "#9C27B0" }] },
+            { id: 3, name: "Eggs", emoji: "🥚", category: "proteins", serving: "2 large", calories: 156, tags: ["Complete Protein", "Versatile"], nutrients: [{ name: "Protein", value: 30, color: "#E53935" }, { name: "Choline", value: 22, color: "#673AB7" }, { name: "B12", value: 18, color: "#E91E63" }, { name: "Selenium", value: 12, color: "#FF9800" }, { name: "Vitamin D", value: 10, color: "#FFC107" }, { name: "Riboflavin", value: 8, color: "#F4D03F" }] },
+            { id: 4, name: "Turkey Breast", emoji: "🦃", category: "proteins", serving: "100g", calories: 135, tags: ["Lean", "Low Fat"], nutrients: [{ name: "Protein", value: 55, color: "#E53935" }, { name: "B3 Niacin", value: 16, color: "#7B1FA2" }, { name: "Selenium", value: 12, color: "#FF9800" }, { name: "B6", value: 8, color: "#9C27B0" }, { name: "Zinc", value: 5, color: "#607D8B" }, { name: "Phosphorus", value: 4, color: "#4CAF50" }] },
+            { id: 5, name: "Tuna", emoji: "🐟", category: "proteins", serving: "100g", calories: 132, tags: ["High Protein", "Low Cal"], nutrients: [{ name: "Protein", value: 50, color: "#E53935" }, { name: "Selenium", value: 18, color: "#FF9800" }, { name: "B12", value: 14, color: "#E91E63" }, { name: "B3 Niacin", value: 8, color: "#7B1FA2" }, { name: "Omega-3", value: 6, color: "#0288D1" }, { name: "Vitamin D", value: 4, color: "#FFC107" }] },
+            { id: 6, name: "Sardines", emoji: "🐟", category: "proteins", serving: "100g", calories: 208, tags: ["Omega-3", "Calcium"], nutrients: [{ name: "Protein", value: 28, color: "#E53935" }, { name: "Omega-3", value: 25, color: "#0288D1" }, { name: "B12", value: 20, color: "#E91E63" }, { name: "Calcium", value: 12, color: "#78909C" }, { name: "Vitamin D", value: 10, color: "#FFC107" }, { name: "Selenium", value: 5, color: "#FF9800" }] },
+            { id: 7, name: "Shrimp", emoji: "🦐", category: "proteins", serving: "100g", calories: 99, tags: ["Low Cal", "Selenium"], nutrients: [{ name: "Protein", value: 52, color: "#E53935" }, { name: "Selenium", value: 20, color: "#FF9800" }, { name: "B12", value: 14, color: "#E91E63" }, { name: "Phosphorus", value: 8, color: "#4CAF50" }, { name: "Zinc", value: 4, color: "#607D8B" }, { name: "Copper", value: 2, color: "#D4A574" }] },
+            { id: 8, name: "Mackerel", emoji: "🐟", category: "proteins", serving: "100g", calories: 262, tags: ["Omega-3", "Vitamin D"], nutrients: [{ name: "Omega-3", value: 35, color: "#0288D1" }, { name: "Protein", value: 28, color: "#E53935" }, { name: "B12", value: 18, color: "#E91E63" }, { name: "Vitamin D", value: 10, color: "#FFC107" }, { name: "Selenium", value: 6, color: "#FF9800" }, { name: "Niacin", value: 3, color: "#7B1FA2" }] },
+            { id: 9, name: "Tofu", emoji: "🍱", category: "proteins", serving: "100g", calories: 144, tags: ["Plant Based", "Calcium"], nutrients: [{ name: "Protein", value: 38, color: "#E53935" }, { name: "Calcium", value: 22, color: "#78909C" }, { name: "Iron", value: 16, color: "#795548" }, { name: "Manganese", value: 10, color: "#6D4C41" }, { name: "Selenium", value: 8, color: "#FF9800" }, { name: "Phosphorus", value: 6, color: "#4CAF50" }] },
+            { id: 10, name: "Tempeh", emoji: "🍱", category: "proteins", serving: "100g", calories: 193, tags: ["Fermented", "Probiotic"], nutrients: [{ name: "Protein", value: 35, color: "#E53935" }, { name: "Manganese", value: 20, color: "#6D4C41" }, { name: "Probiotics", value: 15, color: "#00BCD4" }, { name: "Phosphorus", value: 12, color: "#4CAF50" }, { name: "Riboflavin", value: 10, color: "#F4D03F" }, { name: "Magnesium", value: 8, color: "#9C27B0" }] },
+            { id: 11, name: "Paneer", emoji: "🧀", category: "proteins", serving: "100g", calories: 265, tags: ["Indian", "Calcium"], nutrients: [{ name: "Protein", value: 35, color: "#E53935" }, { name: "Calcium", value: 30, color: "#78909C" }, { name: "Phosphorus", value: 15, color: "#4CAF50" }, { name: "B12", value: 10, color: "#E91E63" }, { name: "Riboflavin", value: 6, color: "#F4D03F" }, { name: "Zinc", value: 4, color: "#607D8B" }] },
+            { id: 12, name: "Greek Yogurt", emoji: "🥛", category: "proteins", serving: "1 cup", calories: 146, tags: ["Probiotic", "Calcium"], nutrients: [{ name: "Protein", value: 38, color: "#E53935" }, { name: "Calcium", value: 22, color: "#78909C" }, { name: "Probiotics", value: 18, color: "#00BCD4" }, { name: "B12", value: 12, color: "#E91E63" }, { name: "Phosphorus", value: 6, color: "#4CAF50" }, { name: "Potassium", value: 4, color: "#FFEB3B" }] },
+            { id: 13, name: "Cottage Cheese", emoji: "🧀", category: "proteins", serving: "1 cup", calories: 206, tags: ["Casein", "Low Fat"], nutrients: [{ name: "Protein", value: 42, color: "#E53935" }, { name: "Calcium", value: 20, color: "#78909C" }, { name: "B12", value: 16, color: "#E91E63" }, { name: "Phosphorus", value: 12, color: "#4CAF50" }, { name: "Selenium", value: 6, color: "#FF9800" }, { name: "Riboflavin", value: 4, color: "#F4D03F" }] },
+            { id: 14, name: "Cod Fish", emoji: "🐟", category: "proteins", serving: "100g", calories: 82, tags: ["Low Cal", "Lean"], nutrients: [{ name: "Protein", value: 55, color: "#E53935" }, { name: "B12", value: 18, color: "#E91E63" }, { name: "Selenium", value: 12, color: "#FF9800" }, { name: "Phosphorus", value: 8, color: "#4CAF50" }, { name: "Niacin", value: 4, color: "#7B1FA2" }, { name: "Omega-3", value: 3, color: "#0288D1" }] },
+            { id: 15, name: "Lamb", emoji: "🍖", category: "proteins", serving: "100g", calories: 258, tags: ["Iron Rich", "B12"], nutrients: [{ name: "Protein", value: 40, color: "#E53935" }, { name: "B12", value: 22, color: "#E91E63" }, { name: "Zinc", value: 18, color: "#607D8B" }, { name: "Iron", value: 10, color: "#795548" }, { name: "Niacin", value: 6, color: "#7B1FA2" }, { name: "Selenium", value: 4, color: "#FF9800" }] },
+            { id: 16, name: "Duck Breast", emoji: "🦆", category: "proteins", serving: "100g", calories: 201, tags: ["Iron", "B Vitamins"], nutrients: [{ name: "Protein", value: 45, color: "#E53935" }, { name: "Iron", value: 20, color: "#795548" }, { name: "B12", value: 15, color: "#E91E63" }, { name: "Zinc", value: 10, color: "#607D8B" }, { name: "Selenium", value: 6, color: "#FF9800" }, { name: "B6", value: 4, color: "#9C27B0" }] },
+            { id: 17, name: "Trout", emoji: "🐟", category: "proteins", serving: "100g", calories: 148, tags: ["Omega-3", "Vitamin D"], nutrients: [{ name: "Protein", value: 38, color: "#E53935" }, { name: "Omega-3", value: 25, color: "#0288D1" }, { name: "B12", value: 18, color: "#E91E63" }, { name: "Vitamin D", value: 10, color: "#FFC107" }, { name: "Selenium", value: 6, color: "#FF9800" }, { name: "Phosphorus", value: 3, color: "#4CAF50" }] },
+            { id: 18, name: "Crab", emoji: "🦀", category: "proteins", serving: "100g", calories: 97, tags: ["Zinc", "Low Cal"], nutrients: [{ name: "Protein", value: 42, color: "#E53935" }, { name: "Zinc", value: 25, color: "#607D8B" }, { name: "B12", value: 18, color: "#E91E63" }, { name: "Copper", value: 8, color: "#D4A574" }, { name: "Selenium", value: 5, color: "#FF9800" }, { name: "Phosphorus", value: 2, color: "#4CAF50" }] },
+            { id: 19, name: "Lobster", emoji: "🦞", category: "proteins", serving: "100g", calories: 89, tags: ["Luxury", "Low Fat"], nutrients: [{ name: "Protein", value: 48, color: "#E53935" }, { name: "Selenium", value: 22, color: "#FF9800" }, { name: "Copper", value: 15, color: "#D4A574" }, { name: "Zinc", value: 8, color: "#607D8B" }, { name: "B12", value: 5, color: "#E91E63" }, { name: "Phosphorus", value: 2, color: "#4CAF50" }] },
+            { id: 20, name: "Oysters", emoji: "🦪", category: "proteins", serving: "6 medium", calories: 57, tags: ["Zinc King", "B12"], nutrients: [{ name: "Zinc", value: 50, color: "#607D8B" }, { name: "B12", value: 22, color: "#E91E63" }, { name: "Copper", value: 12, color: "#D4A574" }, { name: "Selenium", value: 8, color: "#FF9800" }, { name: "Iron", value: 5, color: "#795548" }, { name: "Omega-3", value: 3, color: "#0288D1" }] },
+            { id: 21, name: "Anchovy", emoji: "🐟", category: "proteins", serving: "30g", calories: 37, tags: ["Omega-3", "Calcium"], nutrients: [{ name: "Omega-3", value: 38, color: "#0288D1" }, { name: "Protein", value: 28, color: "#E53935" }, { name: "Calcium", value: 15, color: "#78909C" }, { name: "Niacin", value: 10, color: "#7B1FA2" }, { name: "Selenium", value: 5, color: "#FF9800" }, { name: "Iron", value: 4, color: "#795548" }] },
+            { id: 22, name: "Clams", emoji: "🦪", category: "proteins", serving: "100g", calories: 148, tags: ["Iron", "B12 King"], nutrients: [{ name: "B12", value: 45, color: "#E91E63" }, { name: "Iron", value: 28, color: "#795548" }, { name: "Selenium", value: 12, color: "#FF9800" }, { name: "Protein", value: 8, color: "#E53935" }, { name: "Zinc", value: 4, color: "#607D8B" }, { name: "Manganese", value: 3, color: "#6D4C41" }] },
+            { id: 23, name: "Herring", emoji: "🐟", category: "proteins", serving: "100g", calories: 158, tags: ["Omega-3", "Vitamin D"], nutrients: [{ name: "Omega-3", value: 35, color: "#0288D1" }, { name: "Protein", value: 28, color: "#E53935" }, { name: "B12", value: 18, color: "#E91E63" }, { name: "Vitamin D", value: 10, color: "#FFC107" }, { name: "Selenium", value: 5, color: "#FF9800" }, { name: "Phosphorus", value: 4, color: "#4CAF50" }] },
+            { id: 24, name: "Halibut", emoji: "🐟", category: "proteins", serving: "100g", calories: 111, tags: ["Selenium", "Lean"], nutrients: [{ name: "Protein", value: 48, color: "#E53935" }, { name: "Selenium", value: 22, color: "#FF9800" }, { name: "B12", value: 15, color: "#E91E63" }, { name: "Magnesium", value: 8, color: "#9C27B0" }, { name: "Phosphorus", value: 4, color: "#4CAF50" }, { name: "Omega-3", value: 3, color: "#0288D1" }] },
+            { id: 25, name: "Tilapia", emoji: "🐟", category: "proteins", serving: "100g", calories: 96, tags: ["Lean", "Affordable"], nutrients: [{ name: "Protein", value: 52, color: "#E53935" }, { name: "Selenium", value: 20, color: "#FF9800" }, { name: "B12", value: 15, color: "#E91E63" }, { name: "Niacin", value: 8, color: "#7B1FA2" }, { name: "Phosphorus", value: 3, color: "#4CAF50" }, { name: "Potassium", value: 2, color: "#FFEB3B" }] },
+
+            // ===== LEGUMES (20 items) =====
+            { id: 26, name: "Lentils", emoji: "🫘", category: "legumes", serving: "1 cup", calories: 230, tags: ["Fiber", "Iron"], nutrients: [{ name: "Fiber", value: 28, color: "#388E3C" }, { name: "Protein", value: 24, color: "#E53935" }, { name: "Folate", value: 22, color: "#27AE60" }, { name: "Iron", value: 12, color: "#795548" }, { name: "Manganese", value: 8, color: "#6D4C41" }, { name: "Potassium", value: 6, color: "#FFEB3B" }] },
+            { id: 27, name: "Chickpeas", emoji: "🫘", category: "legumes", serving: "1 cup", calories: 269, tags: ["Fiber", "Protein"], nutrients: [{ name: "Fiber", value: 25, color: "#388E3C" }, { name: "Protein", value: 22, color: "#E53935" }, { name: "Folate", value: 18, color: "#27AE60" }, { name: "Manganese", value: 14, color: "#6D4C41" }, { name: "Iron", value: 12, color: "#795548" }, { name: "Zinc", value: 9, color: "#607D8B" }] },
+            { id: 28, name: "Black Beans", emoji: "🫘", category: "legumes", serving: "1 cup", calories: 227, tags: ["Antioxidants", "Fiber"], nutrients: [{ name: "Fiber", value: 30, color: "#388E3C" }, { name: "Protein", value: 22, color: "#E53935" }, { name: "Folate", value: 18, color: "#27AE60" }, { name: "Magnesium", value: 12, color: "#9C27B0" }, { name: "Iron", value: 10, color: "#795548" }, { name: "Antioxidants", value: 8, color: "#7B1FA2" }] },
+            { id: 29, name: "Kidney Beans", emoji: "🫘", category: "legumes", serving: "1 cup", calories: 225, tags: ["Fiber", "Protein"], nutrients: [{ name: "Fiber", value: 28, color: "#388E3C" }, { name: "Protein", value: 24, color: "#E53935" }, { name: "Folate", value: 16, color: "#27AE60" }, { name: "Iron", value: 14, color: "#795548" }, { name: "Antioxidants", value: 10, color: "#7B1FA2" }, { name: "Potassium", value: 8, color: "#FFEB3B" }] },
+            { id: 30, name: "Edamame", emoji: "🫛", category: "legumes", serving: "1 cup", calories: 188, tags: ["Protein", "Vitamin K"], nutrients: [{ name: "Protein", value: 32, color: "#E53935" }, { name: "Fiber", value: 18, color: "#388E3C" }, { name: "Folate", value: 16, color: "#27AE60" }, { name: "Vitamin K", value: 14, color: "#4CAF50" }, { name: "Iron", value: 12, color: "#795548" }, { name: "Magnesium", value: 8, color: "#9C27B0" }] },
+            { id: 31, name: "Green Peas", emoji: "🟢", category: "legumes", serving: "1 cup", calories: 134, tags: ["Vitamin K", "Fiber"], nutrients: [{ name: "Fiber", value: 24, color: "#388E3C" }, { name: "Protein", value: 20, color: "#E53935" }, { name: "Vitamin K", value: 18, color: "#4CAF50" }, { name: "Thiamine", value: 14, color: "#8B4513" }, { name: "Vitamin C", value: 12, color: "#FF9800" }, { name: "Manganese", value: 12, color: "#6D4C41" }] },
+            { id: 32, name: "Moong Dal", emoji: "🫘", category: "legumes", serving: "1 cup", calories: 212, tags: ["Indian", "Easy Digest"], nutrients: [{ name: "Protein", value: 30, color: "#E53935" }, { name: "Fiber", value: 22, color: "#388E3C" }, { name: "Folate", value: 20, color: "#27AE60" }, { name: "Manganese", value: 12, color: "#6D4C41" }, { name: "Iron", value: 10, color: "#795548" }, { name: "Potassium", value: 6, color: "#FFEB3B" }] },
+            { id: 33, name: "Toor Dal", emoji: "🫘", category: "legumes", serving: "1 cup", calories: 198, tags: ["Indian", "Protein"], nutrients: [{ name: "Protein", value: 28, color: "#E53935" }, { name: "Fiber", value: 25, color: "#388E3C" }, { name: "Folate", value: 18, color: "#27AE60" }, { name: "Iron", value: 12, color: "#795548" }, { name: "Magnesium", value: 10, color: "#9C27B0" }, { name: "Potassium", value: 7, color: "#FFEB3B" }] },
+            { id: 34, name: "Chana Dal", emoji: "🫘", category: "legumes", serving: "1 cup", calories: 252, tags: ["Indian", "Low GI"], nutrients: [{ name: "Fiber", value: 30, color: "#388E3C" }, { name: "Protein", value: 25, color: "#E53935" }, { name: "Folate", value: 18, color: "#27AE60" }, { name: "Iron", value: 12, color: "#795548" }, { name: "Zinc", value: 10, color: "#607D8B" }, { name: "Manganese", value: 5, color: "#6D4C41" }] },
+            { id: 35, name: "Urad Dal", emoji: "🫘", category: "legumes", serving: "1 cup", calories: 220, tags: ["Indian", "Iron"], nutrients: [{ name: "Protein", value: 30, color: "#E53935" }, { name: "Fiber", value: 22, color: "#388E3C" }, { name: "Iron", value: 18, color: "#795548" }, { name: "Folate", value: 14, color: "#27AE60" }, { name: "Magnesium", value: 10, color: "#9C27B0" }, { name: "Calcium", value: 6, color: "#78909C" }] },
+            { id: 36, name: "Masoor Dal", emoji: "🫘", category: "legumes", serving: "1 cup", calories: 215, tags: ["Indian", "Quick Cook"], nutrients: [{ name: "Protein", value: 28, color: "#E53935" }, { name: "Fiber", value: 25, color: "#388E3C" }, { name: "Folate", value: 20, color: "#27AE60" }, { name: "Iron", value: 12, color: "#795548" }, { name: "Potassium", value: 10, color: "#FFEB3B" }, { name: "Manganese", value: 5, color: "#6D4C41" }] },
+            { id: 37, name: "Navy Beans", emoji: "🫘", category: "legumes", serving: "1 cup", calories: 255, tags: ["Fiber", "Folate"], nutrients: [{ name: "Fiber", value: 32, color: "#388E3C" }, { name: "Protein", value: 24, color: "#E53935" }, { name: "Folate", value: 18, color: "#27AE60" }, { name: "Thiamine", value: 12, color: "#8B4513" }, { name: "Iron", value: 8, color: "#795548" }, { name: "Magnesium", value: 6, color: "#9C27B0" }] },
+            { id: 38, name: "Pinto Beans", emoji: "🫘", category: "legumes", serving: "1 cup", calories: 245, tags: ["Fiber", "Protein"], nutrients: [{ name: "Fiber", value: 30, color: "#388E3C" }, { name: "Protein", value: 22, color: "#E53935" }, { name: "Folate", value: 18, color: "#27AE60" }, { name: "Manganese", value: 14, color: "#6D4C41" }, { name: "Thiamine", value: 10, color: "#8B4513" }, { name: "Iron", value: 6, color: "#795548" }] },
+            { id: 39, name: "Lima Beans", emoji: "🫘", category: "legumes", serving: "1 cup", calories: 216, tags: ["Fiber", "Potassium"], nutrients: [{ name: "Fiber", value: 30, color: "#388E3C" }, { name: "Protein", value: 22, color: "#E53935" }, { name: "Manganese", value: 18, color: "#6D4C41" }, { name: "Potassium", value: 14, color: "#FFEB3B" }, { name: "Iron", value: 10, color: "#795548" }, { name: "Copper", value: 6, color: "#D4A574" }] },
+            { id: 40, name: "Black-Eyed Peas", emoji: "🫘", category: "legumes", serving: "1 cup", calories: 198, tags: ["Folate King", "Fiber"], nutrients: [{ name: "Folate", value: 35, color: "#27AE60" }, { name: "Fiber", value: 25, color: "#388E3C" }, { name: "Protein", value: 18, color: "#E53935" }, { name: "Thiamine", value: 10, color: "#8B4513" }, { name: "Iron", value: 8, color: "#795548" }, { name: "Potassium", value: 4, color: "#FFEB3B" }] },
+            { id: 41, name: "Split Peas", emoji: "🟢", category: "legumes", serving: "1 cup", calories: 231, tags: ["Fiber", "Protein"], nutrients: [{ name: "Fiber", value: 35, color: "#388E3C" }, { name: "Protein", value: 28, color: "#E53935" }, { name: "Thiamine", value: 15, color: "#8B4513" }, { name: "Folate", value: 10, color: "#27AE60" }, { name: "Potassium", value: 8, color: "#FFEB3B" }, { name: "Manganese", value: 4, color: "#6D4C41" }] },
+            { id: 42, name: "Rajma", emoji: "🫘", category: "legumes", serving: "1 cup", calories: 225, tags: ["Indian", "Protein"], nutrients: [{ name: "Fiber", value: 28, color: "#388E3C" }, { name: "Protein", value: 25, color: "#E53935" }, { name: "Folate", value: 18, color: "#27AE60" }, { name: "Iron", value: 14, color: "#795548" }, { name: "Potassium", value: 10, color: "#FFEB3B" }, { name: "Manganese", value: 5, color: "#6D4C41" }] },
+            { id: 43, name: "Moth Beans", emoji: "🫘", category: "legumes", serving: "1 cup", calories: 207, tags: ["Indian", "Protein"], nutrients: [{ name: "Protein", value: 32, color: "#E53935" }, { name: "Fiber", value: 22, color: "#388E3C" }, { name: "Iron", value: 18, color: "#795548" }, { name: "Folate", value: 12, color: "#27AE60" }, { name: "Magnesium", value: 10, color: "#9C27B0" }, { name: "Potassium", value: 6, color: "#FFEB3B" }] },
+            { id: 44, name: "Horse Gram", emoji: "🫘", category: "legumes", serving: "1 cup", calories: 321, tags: ["Indian", "Weight Loss"], nutrients: [{ name: "Protein", value: 35, color: "#E53935" }, { name: "Fiber", value: 25, color: "#388E3C" }, { name: "Iron", value: 18, color: "#795548" }, { name: "Calcium", value: 10, color: "#78909C" }, { name: "Phosphorus", value: 8, color: "#4CAF50" }, { name: "Antioxidants", value: 4, color: "#7B1FA2" }] },
+            { id: 45, name: "Mung Bean Sprouts", emoji: "🌱", category: "legumes", serving: "1 cup", calories: 31, tags: ["Low Cal", "Vitamin C"], nutrients: [{ name: "Vitamin C", value: 35, color: "#FF9800" }, { name: "Vitamin K", value: 25, color: "#4CAF50" }, { name: "Folate", value: 18, color: "#27AE60" }, { name: "Fiber", value: 10, color: "#388E3C" }, { name: "Manganese", value: 8, color: "#6D4C41" }, { name: "Iron", value: 4, color: "#795548" }] },
+
+            // ===== NUTS & SEEDS (20 items) =====
+            { id: 46, name: "Almonds", emoji: "🌰", category: "nuts", serving: "1 oz (28g)", calories: 164, tags: ["Vitamin E", "Magnesium"], nutrients: [{ name: "Vitamin E", value: 38, color: "#8BC34A" }, { name: "Magnesium", value: 22, color: "#9C27B0" }, { name: "Fiber", value: 14, color: "#388E3C" }, { name: "Protein", value: 12, color: "#E53935" }, { name: "Riboflavin", value: 8, color: "#F4D03F" }, { name: "Calcium", value: 6, color: "#78909C" }] },
+            { id: 47, name: "Walnuts", emoji: "🌰", category: "nuts", serving: "1 oz (28g)", calories: 185, tags: ["Omega-3", "Brain Food"], nutrients: [{ name: "Omega-3", value: 38, color: "#0288D1" }, { name: "Antioxidants", value: 22, color: "#7B1FA2" }, { name: "Copper", value: 14, color: "#D4A574" }, { name: "Manganese", value: 12, color: "#6D4C41" }, { name: "Protein", value: 8, color: "#E53935" }, { name: "Fiber", value: 6, color: "#388E3C" }] },
+            { id: 48, name: "Cashews", emoji: "🥜", category: "nuts", serving: "1 oz (28g)", calories: 157, tags: ["Copper", "Magnesium"], nutrients: [{ name: "Copper", value: 32, color: "#D4A574" }, { name: "Magnesium", value: 24, color: "#9C27B0" }, { name: "Zinc", value: 16, color: "#607D8B" }, { name: "Phosphorus", value: 12, color: "#4CAF50" }, { name: "Iron", value: 10, color: "#795548" }, { name: "Protein", value: 6, color: "#E53935" }] },
+            { id: 49, name: "Pumpkin Seeds", emoji: "🌰", category: "nuts", serving: "1 oz (28g)", calories: 158, tags: ["Magnesium", "Zinc"], nutrients: [{ name: "Magnesium", value: 35, color: "#9C27B0" }, { name: "Zinc", value: 22, color: "#607D8B" }, { name: "Iron", value: 15, color: "#795548" }, { name: "Protein", value: 12, color: "#E53935" }, { name: "Phosphorus", value: 10, color: "#4CAF50" }, { name: "Fiber", value: 6, color: "#388E3C" }] },
+            { id: 50, name: "Sunflower Seeds", emoji: "🌻", category: "nuts", serving: "1 oz (28g)", calories: 165, tags: ["Vitamin E", "Selenium"], nutrients: [{ name: "Vitamin E", value: 38, color: "#8BC34A" }, { name: "Selenium", value: 20, color: "#FF9800" }, { name: "Thiamine", value: 14, color: "#8B4513" }, { name: "Magnesium", value: 12, color: "#9C27B0" }, { name: "Copper", value: 10, color: "#D4A574" }, { name: "Protein", value: 6, color: "#E53935" }] },
+            { id: 51, name: "Chia Seeds", emoji: "🌰", category: "nuts", serving: "1 oz (28g)", calories: 138, tags: ["Omega-3", "Fiber King"], nutrients: [{ name: "Fiber", value: 35, color: "#388E3C" }, { name: "Omega-3", value: 28, color: "#0288D1" }, { name: "Calcium", value: 14, color: "#78909C" }, { name: "Magnesium", value: 10, color: "#9C27B0" }, { name: "Phosphorus", value: 8, color: "#4CAF50" }, { name: "Protein", value: 5, color: "#E53935" }] },
+            { id: 52, name: "Flaxseeds", emoji: "🌰", category: "nuts", serving: "1 oz (28g)", calories: 150, tags: ["Omega-3 King", "Lignans"], nutrients: [{ name: "Omega-3", value: 40, color: "#0288D1" }, { name: "Fiber", value: 28, color: "#388E3C" }, { name: "Thiamine", value: 12, color: "#8B4513" }, { name: "Magnesium", value: 10, color: "#9C27B0" }, { name: "Protein", value: 6, color: "#E53935" }, { name: "Copper", value: 4, color: "#D4A574" }] },
+            { id: 53, name: "Brazil Nuts", emoji: "🌰", category: "nuts", serving: "3 nuts", calories: 99, tags: ["Selenium King", "Thyroid"], nutrients: [{ name: "Selenium", value: 55, color: "#FF9800" }, { name: "Magnesium", value: 15, color: "#9C27B0" }, { name: "Copper", value: 12, color: "#D4A574" }, { name: "Phosphorus", value: 8, color: "#4CAF50" }, { name: "Thiamine", value: 6, color: "#8B4513" }, { name: "Vitamin E", value: 4, color: "#8BC34A" }] },
+            { id: 54, name: "Hemp Seeds", emoji: "🌰", category: "nuts", serving: "3 tbsp", calories: 166, tags: ["Complete Protein", "Omega"], nutrients: [{ name: "Protein", value: 30, color: "#E53935" }, { name: "Omega-3/6", value: 28, color: "#0288D1" }, { name: "Magnesium", value: 18, color: "#9C27B0" }, { name: "Zinc", value: 12, color: "#607D8B" }, { name: "Iron", value: 8, color: "#795548" }, { name: "Phosphorus", value: 4, color: "#4CAF50" }] },
+            { id: 55, name: "Pistachios", emoji: "🥜", category: "nuts", serving: "1 oz (28g)", calories: 159, tags: ["B6", "Antioxidants"], nutrients: [{ name: "B6", value: 28, color: "#9C27B0" }, { name: "Copper", value: 22, color: "#D4A574" }, { name: "Thiamine", value: 16, color: "#8B4513" }, { name: "Protein", value: 14, color: "#E53935" }, { name: "Fiber", value: 12, color: "#388E3C" }, { name: "Antioxidants", value: 8, color: "#7B1FA2" }] },
+            { id: 56, name: "Hazelnuts", emoji: "🌰", category: "nuts", serving: "1 oz (28g)", calories: 178, tags: ["Vitamin E", "Manganese"], nutrients: [{ name: "Vitamin E", value: 32, color: "#8BC34A" }, { name: "Manganese", value: 28, color: "#6D4C41" }, { name: "Copper", value: 18, color: "#D4A574" }, { name: "Magnesium", value: 10, color: "#9C27B0" }, { name: "Fiber", value: 7, color: "#388E3C" }, { name: "Thiamine", value: 5, color: "#8B4513" }] },
+            { id: 57, name: "Pecans", emoji: "🌰", category: "nuts", serving: "1 oz (28g)", calories: 196, tags: ["Antioxidants", "Manganese"], nutrients: [{ name: "Antioxidants", value: 35, color: "#7B1FA2" }, { name: "Manganese", value: 25, color: "#6D4C41" }, { name: "Copper", value: 15, color: "#D4A574" }, { name: "Thiamine", value: 10, color: "#8B4513" }, { name: "Fiber", value: 10, color: "#388E3C" }, { name: "Zinc", value: 5, color: "#607D8B" }] },
+            { id: 58, name: "Macadamia Nuts", emoji: "🥜", category: "nuts", serving: "1 oz (28g)", calories: 204, tags: ["Heart Healthy", "MUFA"], nutrients: [{ name: "Monounsaturated", value: 45, color: "#8BC34A" }, { name: "Thiamine", value: 22, color: "#8B4513" }, { name: "Manganese", value: 15, color: "#6D4C41" }, { name: "Copper", value: 10, color: "#D4A574" }, { name: "Fiber", value: 5, color: "#388E3C" }, { name: "Iron", value: 3, color: "#795548" }] },
+            { id: 59, name: "Pine Nuts", emoji: "🌰", category: "nuts", serving: "1 oz (28g)", calories: 191, tags: ["Manganese", "Vitamin E"], nutrients: [{ name: "Manganese", value: 32, color: "#6D4C41" }, { name: "Vitamin E", value: 22, color: "#8BC34A" }, { name: "Vitamin K", value: 16, color: "#4CAF50" }, { name: "Copper", value: 12, color: "#D4A574" }, { name: "Magnesium", value: 10, color: "#9C27B0" }, { name: "Zinc", value: 8, color: "#607D8B" }] },
+            { id: 60, name: "Sesame Seeds", emoji: "🌰", category: "nuts", serving: "1 tbsp", calories: 52, tags: ["Calcium", "Copper"], nutrients: [{ name: "Copper", value: 35, color: "#D4A574" }, { name: "Manganese", value: 25, color: "#6D4C41" }, { name: "Calcium", value: 18, color: "#78909C" }, { name: "Magnesium", value: 12, color: "#9C27B0" }, { name: "Iron", value: 6, color: "#795548" }, { name: "Zinc", value: 4, color: "#607D8B" }] },
+            { id: 61, name: "Peanuts", emoji: "🥜", category: "nuts", serving: "1 oz (28g)", calories: 161, tags: ["Protein", "Niacin"], nutrients: [{ name: "Protein", value: 28, color: "#E53935" }, { name: "Niacin", value: 25, color: "#7B1FA2" }, { name: "Manganese", value: 18, color: "#6D4C41" }, { name: "Vitamin E", value: 12, color: "#8BC34A" }, { name: "Folate", value: 10, color: "#27AE60" }, { name: "Magnesium", value: 7, color: "#9C27B0" }] },
+            { id: 62, name: "Tahini", emoji: "🥜", category: "nuts", serving: "2 tbsp", calories: 178, tags: ["Calcium", "Copper"], nutrients: [{ name: "Calcium", value: 28, color: "#78909C" }, { name: "Copper", value: 22, color: "#D4A574" }, { name: "Phosphorus", value: 18, color: "#4CAF50" }, { name: "Magnesium", value: 14, color: "#9C27B0" }, { name: "Iron", value: 10, color: "#795548" }, { name: "Zinc", value: 8, color: "#607D8B" }] },
+            { id: 63, name: "Poppy Seeds", emoji: "🌰", category: "nuts", serving: "1 tbsp", calories: 46, tags: ["Calcium", "Manganese"], nutrients: [{ name: "Manganese", value: 35, color: "#6D4C41" }, { name: "Calcium", value: 28, color: "#78909C" }, { name: "Phosphorus", value: 18, color: "#4CAF50" }, { name: "Zinc", value: 10, color: "#607D8B" }, { name: "Iron", value: 5, color: "#795548" }, { name: "Fiber", value: 4, color: "#388E3C" }] },
+            { id: 64, name: "Chestnuts", emoji: "🌰", category: "nuts", serving: "1 oz roasted", calories: 69, tags: ["Low Fat", "Vitamin C"], nutrients: [{ name: "Vitamin C", value: 32, color: "#FF9800" }, { name: "Manganese", value: 25, color: "#6D4C41" }, { name: "Fiber", value: 18, color: "#388E3C" }, { name: "Copper", value: 12, color: "#D4A574" }, { name: "B6", value: 8, color: "#9C27B0" }, { name: "Potassium", value: 5, color: "#FFEB3B" }] },
+            { id: 65, name: "Watermelon Seeds", emoji: "🌰", category: "nuts", serving: "1 oz", calories: 158, tags: ["Magnesium", "Zinc"], nutrients: [{ name: "Magnesium", value: 35, color: "#9C27B0" }, { name: "Zinc", value: 28, color: "#607D8B" }, { name: "Iron", value: 15, color: "#795548" }, { name: "Protein", value: 10, color: "#E53935" }, { name: "Copper", value: 8, color: "#D4A574" }, { name: "Phosphorus", value: 4, color: "#4CAF50" }] },
+
+            // ===== VEGETABLES (35 items) =====
+            { id: 66, name: "Spinach", emoji: "🥬", category: "vegetables", serving: "1 cup cooked", calories: 41, tags: ["Iron", "Vitamin K"], nutrients: [{ name: "Vitamin K", value: 40, color: "#4CAF50" }, { name: "Vitamin A", value: 22, color: "#FF6B35" }, { name: "Folate", value: 14, color: "#27AE60" }, { name: "Iron", value: 10, color: "#795548" }, { name: "Magnesium", value: 8, color: "#9C27B0" }, { name: "Vitamin C", value: 6, color: "#FF9800" }] },
+            { id: 67, name: "Kale", emoji: "🥗", category: "vegetables", serving: "1 cup", calories: 36, tags: ["Vitamin K King", "Antioxidants"], nutrients: [{ name: "Vitamin K", value: 45, color: "#4CAF50" }, { name: "Vitamin A", value: 20, color: "#FF6B35" }, { name: "Vitamin C", value: 15, color: "#FF9800" }, { name: "Manganese", value: 8, color: "#6D4C41" }, { name: "Calcium", value: 7, color: "#78909C" }, { name: "Antioxidants", value: 5, color: "#7B1FA2" }] },
+            { id: 68, name: "Broccoli", emoji: "🥦", category: "vegetables", serving: "1 cup", calories: 55, tags: ["Vitamin C", "Fiber"], nutrients: [{ name: "Vitamin C", value: 30, color: "#FF9800" }, { name: "Vitamin K", value: 25, color: "#4CAF50" }, { name: "Folate", value: 15, color: "#27AE60" }, { name: "Fiber", value: 12, color: "#388E3C" }, { name: "Vitamin A", value: 10, color: "#FF6B35" }, { name: "Potassium", value: 8, color: "#FFEB3B" }] },
+            { id: 69, name: "Carrots", emoji: "🥕", category: "vegetables", serving: "1 cup", calories: 52, tags: ["Vitamin A King", "Beta Carotene"], nutrients: [{ name: "Vitamin A", value: 55, color: "#FF6B35" }, { name: "Fiber", value: 15, color: "#388E3C" }, { name: "Vitamin K", value: 10, color: "#4CAF50" }, { name: "Potassium", value: 8, color: "#FFEB3B" }, { name: "Vitamin C", value: 7, color: "#FF9800" }, { name: "B6", value: 5, color: "#9C27B0" }] },
+            { id: 70, name: "Sweet Potato", emoji: "🍠", category: "vegetables", serving: "1 medium", calories: 103, tags: ["Vitamin A", "Fiber"], nutrients: [{ name: "Vitamin A", value: 45, color: "#FF6B35" }, { name: "Fiber", value: 18, color: "#388E3C" }, { name: "Potassium", value: 14, color: "#FFEB3B" }, { name: "Vitamin C", value: 10, color: "#FF9800" }, { name: "Manganese", value: 8, color: "#6D4C41" }, { name: "B6", value: 5, color: "#9C27B0" }] },
+            { id: 71, name: "Red Bell Pepper", emoji: "🫑", category: "vegetables", serving: "1 large", calories: 43, tags: ["Vitamin C King", "Antioxidants"], nutrients: [{ name: "Vitamin C", value: 50, color: "#FF9800" }, { name: "Vitamin A", value: 22, color: "#FF6B35" }, { name: "Antioxidants", value: 12, color: "#7B1FA2" }, { name: "B6", value: 8, color: "#9C27B0" }, { name: "Folate", value: 5, color: "#27AE60" }, { name: "Vitamin E", value: 3, color: "#8BC34A" }] },
+            { id: 72, name: "Tomatoes", emoji: "🍅", category: "vegetables", serving: "1 cup", calories: 32, tags: ["Lycopene", "Vitamin C"], nutrients: [{ name: "Lycopene", value: 35, color: "#E53935" }, { name: "Vitamin C", value: 25, color: "#FF9800" }, { name: "Potassium", value: 15, color: "#FFEB3B" }, { name: "Vitamin K", value: 10, color: "#4CAF50" }, { name: "Vitamin A", value: 10, color: "#FF6B35" }, { name: "Folate", value: 5, color: "#27AE60" }] },
+            { id: 73, name: "Avocado", emoji: "🥑", category: "vegetables", serving: "1 medium", calories: 322, tags: ["Healthy Fats", "Potassium"], nutrients: [{ name: "Healthy Fats", value: 35, color: "#8BC34A" }, { name: "Fiber", value: 22, color: "#388E3C" }, { name: "Potassium", value: 18, color: "#FFEB3B" }, { name: "Folate", value: 12, color: "#27AE60" }, { name: "Vitamin K", value: 8, color: "#4CAF50" }, { name: "Vitamin E", value: 5, color: "#8BC34A" }] },
+            { id: 74, name: "Brussels Sprouts", emoji: "🥬", category: "vegetables", serving: "1 cup", calories: 56, tags: ["Vitamin K", "Vitamin C"], nutrients: [{ name: "Vitamin K", value: 35, color: "#4CAF50" }, { name: "Vitamin C", value: 28, color: "#FF9800" }, { name: "Folate", value: 14, color: "#27AE60" }, { name: "Fiber", value: 10, color: "#388E3C" }, { name: "Omega-3", value: 8, color: "#0288D1" }, { name: "Manganese", value: 5, color: "#6D4C41" }] },
+            { id: 75, name: "Cauliflower", emoji: "🥦", category: "vegetables", serving: "1 cup", calories: 29, tags: ["Vitamin C", "Choline"], nutrients: [{ name: "Vitamin C", value: 35, color: "#FF9800" }, { name: "Vitamin K", value: 22, color: "#4CAF50" }, { name: "Folate", value: 16, color: "#27AE60" }, { name: "Choline", value: 12, color: "#673AB7" }, { name: "Fiber", value: 10, color: "#388E3C" }, { name: "B6", value: 5, color: "#9C27B0" }] },
+            { id: 76, name: "Asparagus", emoji: "🌿", category: "vegetables", serving: "1 cup", calories: 40, tags: ["Folate King", "Vitamin K"], nutrients: [{ name: "Folate", value: 35, color: "#27AE60" }, { name: "Vitamin K", value: 25, color: "#4CAF50" }, { name: "Thiamine", value: 15, color: "#8B4513" }, { name: "Fiber", value: 10, color: "#388E3C" }, { name: "Vitamin A", value: 8, color: "#FF6B35" }, { name: "Vitamin C", value: 7, color: "#FF9800" }] },
+            { id: 77, name: "Mushrooms", emoji: "🍄", category: "vegetables", serving: "1 cup", calories: 21, tags: ["Selenium", "Vitamin D"], nutrients: [{ name: "B Vitamins", value: 32, color: "#7B1FA2" }, { name: "Selenium", value: 25, color: "#FF9800" }, { name: "Copper", value: 18, color: "#D4A574" }, { name: "Vitamin D", value: 12, color: "#FFC107" }, { name: "Potassium", value: 8, color: "#FFEB3B" }, { name: "Fiber", value: 5, color: "#388E3C" }] },
+            { id: 78, name: "Garlic", emoji: "🧄", category: "vegetables", serving: "3 cloves", calories: 13, tags: ["Allicin", "Immune"], nutrients: [{ name: "Allicin", value: 35, color: "#E91E63" }, { name: "Manganese", value: 22, color: "#6D4C41" }, { name: "Vitamin C", value: 15, color: "#FF9800" }, { name: "Selenium", value: 12, color: "#FF9800" }, { name: "B6", value: 10, color: "#9C27B0" }, { name: "Fiber", value: 6, color: "#388E3C" }] },
+            { id: 79, name: "Onions", emoji: "🧅", category: "vegetables", serving: "1 cup", calories: 64, tags: ["Quercetin", "Prebiotic"], nutrients: [{ name: "Vitamin C", value: 28, color: "#FF9800" }, { name: "Quercetin", value: 25, color: "#78909C" }, { name: "Fiber", value: 18, color: "#388E3C" }, { name: "Folate", value: 12, color: "#27AE60" }, { name: "Potassium", value: 10, color: "#FFEB3B" }, { name: "B6", value: 7, color: "#9C27B0" }] },
+            { id: 80, name: "Beets", emoji: "🍠", category: "vegetables", serving: "1 cup", calories: 75, tags: ["Nitrates", "Folate"], nutrients: [{ name: "Folate", value: 30, color: "#27AE60" }, { name: "Manganese", value: 22, color: "#6D4C41" }, { name: "Potassium", value: 16, color: "#FFEB3B" }, { name: "Fiber", value: 12, color: "#388E3C" }, { name: "Vitamin C", value: 10, color: "#FF9800" }, { name: "Iron", value: 10, color: "#795548" }] },
+            { id: 81, name: "Cabbage", emoji: "🥬", category: "vegetables", serving: "1 cup", calories: 22, tags: ["Vitamin K", "Vitamin C"], nutrients: [{ name: "Vitamin K", value: 35, color: "#4CAF50" }, { name: "Vitamin C", value: 28, color: "#FF9800" }, { name: "Fiber", value: 15, color: "#388E3C" }, { name: "Folate", value: 10, color: "#27AE60" }, { name: "Manganese", value: 7, color: "#6D4C41" }, { name: "B6", value: 5, color: "#9C27B0" }] },
+            { id: 82, name: "Cucumber", emoji: "🥒", category: "vegetables", serving: "1 cup", calories: 16, tags: ["Hydrating", "Low Cal"], nutrients: [{ name: "Hydration", value: 40, color: "#00BCD4" }, { name: "Vitamin K", value: 25, color: "#4CAF50" }, { name: "Vitamin C", value: 15, color: "#FF9800" }, { name: "Potassium", value: 10, color: "#FFEB3B" }, { name: "Magnesium", value: 6, color: "#9C27B0" }, { name: "Fiber", value: 4, color: "#388E3C" }] },
+            { id: 83, name: "Zucchini", emoji: "🥒", category: "vegetables", serving: "1 cup", calories: 20, tags: ["Low Cal", "Vitamin C"], nutrients: [{ name: "Vitamin C", value: 30, color: "#FF9800" }, { name: "Potassium", value: 22, color: "#FFEB3B" }, { name: "Manganese", value: 16, color: "#6D4C41" }, { name: "Vitamin A", value: 12, color: "#FF6B35" }, { name: "Fiber", value: 12, color: "#388E3C" }, { name: "Folate", value: 8, color: "#27AE60" }] },
+            { id: 84, name: "Eggplant", emoji: "🍆", category: "vegetables", serving: "1 cup", calories: 35, tags: ["Fiber", "Antioxidants"], nutrients: [{ name: "Fiber", value: 32, color: "#388E3C" }, { name: "Antioxidants", value: 28, color: "#7B1FA2" }, { name: "Manganese", value: 15, color: "#6D4C41" }, { name: "Potassium", value: 12, color: "#FFEB3B" }, { name: "Folate", value: 8, color: "#27AE60" }, { name: "Vitamin K", value: 5, color: "#4CAF50" }] },
+            { id: 85, name: "Bottle Gourd", emoji: "🥒", category: "vegetables", serving: "1 cup", calories: 15, tags: ["Indian", "Hydrating"], nutrients: [{ name: "Hydration", value: 45, color: "#00BCD4" }, { name: "Vitamin C", value: 22, color: "#FF9800" }, { name: "Fiber", value: 15, color: "#388E3C" }, { name: "Potassium", value: 10, color: "#FFEB3B" }, { name: "Calcium", value: 5, color: "#78909C" }, { name: "Iron", value: 3, color: "#795548" }] },
+            { id: 86, name: "Ridge Gourd", emoji: "🥒", category: "vegetables", serving: "1 cup", calories: 18, tags: ["Indian", "Low Cal"], nutrients: [{ name: "Fiber", value: 35, color: "#388E3C" }, { name: "Vitamin C", value: 25, color: "#FF9800" }, { name: "Iron", value: 18, color: "#795548" }, { name: "Zinc", value: 10, color: "#607D8B" }, { name: "Vitamin A", value: 8, color: "#FF6B35" }, { name: "Calcium", value: 4, color: "#78909C" }] },
+            { id: 87, name: "Bitter Gourd", emoji: "🥒", category: "vegetables", serving: "1 cup", calories: 24, tags: ["Indian", "Blood Sugar"], nutrients: [{ name: "Vitamin C", value: 38, color: "#FF9800" }, { name: "Fiber", value: 22, color: "#388E3C" }, { name: "Folate", value: 18, color: "#27AE60" }, { name: "Iron", value: 10, color: "#795548" }, { name: "Potassium", value: 8, color: "#FFEB3B" }, { name: "Zinc", value: 4, color: "#607D8B" }] },
+            { id: 88, name: "Drumstick (Moringa)", emoji: "🌿", category: "vegetables", serving: "1 cup", calories: 37, tags: ["Indian", "Nutrient Dense"], nutrients: [{ name: "Vitamin C", value: 35, color: "#FF9800" }, { name: "Calcium", value: 22, color: "#78909C" }, { name: "Iron", value: 18, color: "#795548" }, { name: "Vitamin A", value: 12, color: "#FF6B35" }, { name: "Protein", value: 8, color: "#E53935" }, { name: "Potassium", value: 5, color: "#FFEB3B" }] },
+            { id: 89, name: "Okra (Bhindi)", emoji: "🌿", category: "vegetables", serving: "1 cup", calories: 33, tags: ["Indian", "Fiber"], nutrients: [{ name: "Vitamin C", value: 28, color: "#FF9800" }, { name: "Fiber", value: 25, color: "#388E3C" }, { name: "Folate", value: 18, color: "#27AE60" }, { name: "Vitamin K", value: 12, color: "#4CAF50" }, { name: "Magnesium", value: 10, color: "#9C27B0" }, { name: "Vitamin A", value: 7, color: "#FF6B35" }] },
+            { id: 90, name: "Green Beans", emoji: "🫛", category: "vegetables", serving: "1 cup", calories: 44, tags: ["Vitamin K", "Fiber"], nutrients: [{ name: "Vitamin K", value: 30, color: "#4CAF50" }, { name: "Vitamin C", value: 22, color: "#FF9800" }, { name: "Manganese", value: 16, color: "#6D4C41" }, { name: "Fiber", value: 14, color: "#388E3C" }, { name: "Folate", value: 10, color: "#27AE60" }, { name: "Vitamin A", value: 8, color: "#FF6B35" }] },
+            { id: 91, name: "Pumpkin", emoji: "🎃", category: "vegetables", serving: "1 cup", calories: 49, tags: ["Vitamin A King", "Beta Carotene"], nutrients: [{ name: "Vitamin A", value: 52, color: "#FF6B35" }, { name: "Vitamin C", value: 18, color: "#FF9800" }, { name: "Fiber", value: 12, color: "#388E3C" }, { name: "Potassium", value: 10, color: "#FFEB3B" }, { name: "Vitamin E", value: 5, color: "#8BC34A" }, { name: "Iron", value: 3, color: "#795548" }] },
+            { id: 92, name: "Butternut Squash", emoji: "🎃", category: "vegetables", serving: "1 cup", calories: 82, tags: ["Vitamin A", "Fiber"], nutrients: [{ name: "Vitamin A", value: 45, color: "#FF6B35" }, { name: "Vitamin C", value: 18, color: "#FF9800" }, { name: "Potassium", value: 14, color: "#FFEB3B" }, { name: "Fiber", value: 10, color: "#388E3C" }, { name: "Manganese", value: 8, color: "#6D4C41" }, { name: "Vitamin E", value: 5, color: "#8BC34A" }] },
+            { id: 93, name: "Collard Greens", emoji: "🥬", category: "vegetables", serving: "1 cup", calories: 49, tags: ["Vitamin K King", "Calcium"], nutrients: [{ name: "Vitamin K", value: 45, color: "#4CAF50" }, { name: "Vitamin A", value: 22, color: "#FF6B35" }, { name: "Calcium", value: 14, color: "#78909C" }, { name: "Vitamin C", value: 10, color: "#FF9800" }, { name: "Manganese", value: 5, color: "#6D4C41" }, { name: "Fiber", value: 4, color: "#388E3C" }] },
+            { id: 94, name: "Swiss Chard", emoji: "🥬", category: "vegetables", serving: "1 cup", calories: 35, tags: ["Vitamin K", "Magnesium"], nutrients: [{ name: "Vitamin K", value: 45, color: "#4CAF50" }, { name: "Vitamin A", value: 20, color: "#FF6B35" }, { name: "Magnesium", value: 14, color: "#9C27B0" }, { name: "Vitamin C", value: 10, color: "#FF9800" }, { name: "Iron", value: 7, color: "#795548" }, { name: "Potassium", value: 4, color: "#FFEB3B" }] },
+            { id: 95, name: "Radish", emoji: "🫚", category: "vegetables", serving: "1 cup", calories: 19, tags: ["Vitamin C", "Low Cal"], nutrients: [{ name: "Vitamin C", value: 35, color: "#FF9800" }, { name: "Fiber", value: 22, color: "#388E3C" }, { name: "Potassium", value: 18, color: "#FFEB3B" }, { name: "Folate", value: 12, color: "#27AE60" }, { name: "Antioxidants", value: 8, color: "#7B1FA2" }, { name: "Calcium", value: 5, color: "#78909C" }] },
+            { id: 96, name: "Potato", emoji: "🥔", category: "vegetables", serving: "1 medium", calories: 161, tags: ["Potassium", "Vitamin C"], nutrients: [{ name: "Potassium", value: 32, color: "#FFEB3B" }, { name: "Vitamin C", value: 22, color: "#FF9800" }, { name: "Fiber", value: 16, color: "#388E3C" }, { name: "B6", value: 14, color: "#9C27B0" }, { name: "Manganese", value: 10, color: "#6D4C41" }, { name: "Niacin", value: 6, color: "#7B1FA2" }] },
+            { id: 97, name: "Artichoke", emoji: "🌿", category: "vegetables", serving: "1 medium", calories: 60, tags: ["Fiber King", "Antioxidants"], nutrients: [{ name: "Fiber", value: 35, color: "#388E3C" }, { name: "Antioxidants", value: 25, color: "#7B1FA2" }, { name: "Vitamin K", value: 15, color: "#4CAF50" }, { name: "Folate", value: 12, color: "#27AE60" }, { name: "Vitamin C", value: 8, color: "#FF9800" }, { name: "Magnesium", value: 5, color: "#9C27B0" }] },
+            { id: 98, name: "Celery", emoji: "🥬", category: "vegetables", serving: "1 cup", calories: 16, tags: ["Hydrating", "Vitamin K"], nutrients: [{ name: "Vitamin K", value: 35, color: "#4CAF50" }, { name: "Hydration", value: 28, color: "#00BCD4" }, { name: "Potassium", value: 15, color: "#FFEB3B" }, { name: "Folate", value: 10, color: "#27AE60" }, { name: "Vitamin A", value: 7, color: "#FF6B35" }, { name: "Fiber", value: 5, color: "#388E3C" }] },
+            { id: 99, name: "Leeks", emoji: "🧅", category: "vegetables", serving: "1 cup", calories: 54, tags: ["Vitamin K", "Folate"], nutrients: [{ name: "Vitamin K", value: 35, color: "#4CAF50" }, { name: "Vitamin A", value: 22, color: "#FF6B35" }, { name: "Vitamin C", value: 18, color: "#FF9800" }, { name: "Folate", value: 12, color: "#27AE60" }, { name: "Manganese", value: 8, color: "#6D4C41" }, { name: "Iron", value: 5, color: "#795548" }] },
+            { id: 100, name: "Parsnips", emoji: "🥕", category: "vegetables", serving: "1 cup", calories: 100, tags: ["Fiber", "Folate"], nutrients: [{ name: "Fiber", value: 35, color: "#388E3C" }, { name: "Vitamin C", value: 25, color: "#FF9800" }, { name: "Folate", value: 18, color: "#27AE60" }, { name: "Potassium", value: 12, color: "#FFEB3B" }, { name: "Manganese", value: 6, color: "#6D4C41" }, { name: "Vitamin K", value: 4, color: "#4CAF50" }] },
+
+            // ===== FRUITS (30 items) =====
+            { id: 101, name: "Banana", emoji: "🍌", category: "fruits", serving: "1 medium", calories: 105, tags: ["Potassium", "Energy"], nutrients: [{ name: "Potassium", value: 35, color: "#FFEB3B" }, { name: "B6", value: 25, color: "#9C27B0" }, { name: "Fiber", value: 15, color: "#388E3C" }, { name: "Vitamin C", value: 12, color: "#FF9800" }, { name: "Manganese", value: 8, color: "#6D4C41" }, { name: "Magnesium", value: 5, color: "#9C27B0" }] },
+            { id: 102, name: "Blueberries", emoji: "🫐", category: "fruits", serving: "1 cup", calories: 84, tags: ["Antioxidant King", "Brain Food"], nutrients: [{ name: "Antioxidants", value: 45, color: "#7B1FA2" }, { name: "Vitamin K", value: 20, color: "#4CAF50" }, { name: "Vitamin C", value: 15, color: "#FF9800" }, { name: "Fiber", value: 10, color: "#388E3C" }, { name: "Manganese", value: 6, color: "#6D4C41" }, { name: "B6", value: 4, color: "#9C27B0" }] },
+            { id: 103, name: "Strawberries", emoji: "🍓", category: "fruits", serving: "1 cup", calories: 49, tags: ["Vitamin C", "Low Cal"], nutrients: [{ name: "Vitamin C", value: 45, color: "#FF9800" }, { name: "Antioxidants", value: 22, color: "#7B1FA2" }, { name: "Manganese", value: 12, color: "#6D4C41" }, { name: "Fiber", value: 10, color: "#388E3C" }, { name: "Folate", value: 7, color: "#27AE60" }, { name: "Potassium", value: 4, color: "#FFEB3B" }] },
+            { id: 104, name: "Oranges", emoji: "🍊", category: "fruits", serving: "1 large", calories: 86, tags: ["Vitamin C", "Immune"], nutrients: [{ name: "Vitamin C", value: 50, color: "#FF9800" }, { name: "Fiber", value: 18, color: "#388E3C" }, { name: "Folate", value: 12, color: "#27AE60" }, { name: "Potassium", value: 10, color: "#FFEB3B" }, { name: "Thiamine", value: 6, color: "#8B4513" }, { name: "Calcium", value: 4, color: "#78909C" }] },
+            { id: 105, name: "Mango", emoji: "🥭", category: "fruits", serving: "1 cup", calories: 99, tags: ["Vitamin A", "Vitamin C"], nutrients: [{ name: "Vitamin C", value: 35, color: "#FF9800" }, { name: "Vitamin A", value: 28, color: "#FF6B35" }, { name: "Folate", value: 14, color: "#27AE60" }, { name: "Fiber", value: 10, color: "#388E3C" }, { name: "B6", value: 8, color: "#9C27B0" }, { name: "Vitamin E", value: 5, color: "#8BC34A" }] },
+            { id: 106, name: "Papaya", emoji: "🍑", category: "fruits", serving: "1 cup", calories: 62, tags: ["Vitamin C", "Digestive Enzymes"], nutrients: [{ name: "Vitamin C", value: 45, color: "#FF9800" }, { name: "Vitamin A", value: 22, color: "#FF6B35" }, { name: "Folate", value: 14, color: "#27AE60" }, { name: "Fiber", value: 10, color: "#388E3C" }, { name: "Potassium", value: 6, color: "#FFEB3B" }, { name: "Enzymes", value: 3, color: "#00BCD4" }] },
+            { id: 107, name: "Kiwi", emoji: "🥝", category: "fruits", serving: "2 medium", calories: 84, tags: ["Vitamin C King", "Vitamin K"], nutrients: [{ name: "Vitamin C", value: 45, color: "#FF9800" }, { name: "Vitamin K", value: 20, color: "#4CAF50" }, { name: "Fiber", value: 14, color: "#388E3C" }, { name: "Vitamin E", value: 10, color: "#8BC34A" }, { name: "Potassium", value: 7, color: "#FFEB3B" }, { name: "Folate", value: 4, color: "#27AE60" }] },
+            { id: 108, name: "Apple", emoji: "🍎", category: "fruits", serving: "1 medium", calories: 95, tags: ["Fiber", "Antioxidants"], nutrients: [{ name: "Fiber", value: 35, color: "#388E3C" }, { name: "Vitamin C", value: 25, color: "#FF9800" }, { name: "Antioxidants", value: 18, color: "#7B1FA2" }, { name: "Potassium", value: 12, color: "#FFEB3B" }, { name: "Vitamin K", value: 6, color: "#4CAF50" }, { name: "B6", value: 4, color: "#9C27B0" }] },
+            { id: 109, name: "Grapes", emoji: "🍇", category: "fruits", serving: "1 cup", calories: 104, tags: ["Resveratrol", "Antioxidants"], nutrients: [{ name: "Antioxidants", value: 40, color: "#7B1FA2" }, { name: "Vitamin C", value: 22, color: "#FF9800" }, { name: "Vitamin K", value: 18, color: "#4CAF50" }, { name: "Potassium", value: 10, color: "#FFEB3B" }, { name: "B6", value: 6, color: "#9C27B0" }, { name: "Copper", value: 4, color: "#D4A574" }] },
+            { id: 110, name: "Pineapple", emoji: "🍍", category: "fruits", serving: "1 cup", calories: 82, tags: ["Bromelain", "Vitamin C"], nutrients: [{ name: "Vitamin C", value: 38, color: "#FF9800" }, { name: "Manganese", value: 28, color: "#6D4C41" }, { name: "Bromelain", value: 14, color: "#00BCD4" }, { name: "Fiber", value: 10, color: "#388E3C" }, { name: "B6", value: 6, color: "#9C27B0" }, { name: "Thiamine", value: 4, color: "#8B4513" }] },
+            { id: 111, name: "Watermelon", emoji: "🍉", category: "fruits", serving: "1 cup", calories: 46, tags: ["Hydrating", "Lycopene"], nutrients: [{ name: "Lycopene", value: 35, color: "#E53935" }, { name: "Hydration", value: 28, color: "#00BCD4" }, { name: "Vitamin C", value: 18, color: "#FF9800" }, { name: "Vitamin A", value: 10, color: "#FF6B35" }, { name: "Potassium", value: 5, color: "#FFEB3B" }, { name: "B6", value: 4, color: "#9C27B0" }] },
+            { id: 112, name: "Cantaloupe", emoji: "🍈", category: "fruits", serving: "1 cup", calories: 54, tags: ["Vitamin A", "Vitamin C"], nutrients: [{ name: "Vitamin A", value: 40, color: "#FF6B35" }, { name: "Vitamin C", value: 30, color: "#FF9800" }, { name: "Potassium", value: 12, color: "#FFEB3B" }, { name: "Fiber", value: 8, color: "#388E3C" }, { name: "Folate", value: 6, color: "#27AE60" }, { name: "B6", value: 4, color: "#9C27B0" }] },
+            { id: 113, name: "Raspberries", emoji: "🍇", category: "fruits", serving: "1 cup", calories: 64, tags: ["Fiber King", "Antioxidants"], nutrients: [{ name: "Fiber", value: 35, color: "#388E3C" }, { name: "Vitamin C", value: 28, color: "#FF9800" }, { name: "Antioxidants", value: 18, color: "#7B1FA2" }, { name: "Manganese", value: 10, color: "#6D4C41" }, { name: "Vitamin K", value: 5, color: "#4CAF50" }, { name: "Vitamin E", value: 4, color: "#8BC34A" }] },
+            { id: 114, name: "Blackberries", emoji: "🫐", category: "fruits", serving: "1 cup", calories: 62, tags: ["Fiber", "Vitamin K"], nutrients: [{ name: "Fiber", value: 32, color: "#388E3C" }, { name: "Vitamin C", value: 28, color: "#FF9800" }, { name: "Antioxidants", value: 18, color: "#7B1FA2" }, { name: "Manganese", value: 12, color: "#6D4C41" }, { name: "Vitamin K", value: 6, color: "#4CAF50" }, { name: "Vitamin E", value: 4, color: "#8BC34A" }] },
+            { id: 115, name: "Pomegranate", emoji: "🍎", category: "fruits", serving: "1 cup arils", calories: 144, tags: ["Antioxidant King", "Heart Health"], nutrients: [{ name: "Antioxidants", value: 42, color: "#7B1FA2" }, { name: "Fiber", value: 20, color: "#388E3C" }, { name: "Vitamin C", value: 15, color: "#FF9800" }, { name: "Vitamin K", value: 12, color: "#4CAF50" }, { name: "Folate", value: 7, color: "#27AE60" }, { name: "Potassium", value: 4, color: "#FFEB3B" }] },
+            { id: 116, name: "Guava", emoji: "🍈", category: "fruits", serving: "1 cup", calories: 112, tags: ["Vitamin C King", "Fiber"], nutrients: [{ name: "Vitamin C", value: 55, color: "#FF9800" }, { name: "Fiber", value: 18, color: "#388E3C" }, { name: "Folate", value: 10, color: "#27AE60" }, { name: "Potassium", value: 8, color: "#FFEB3B" }, { name: "Vitamin A", value: 5, color: "#FF6B35" }, { name: "Manganese", value: 4, color: "#6D4C41" }] },
+            { id: 117, name: "Amla", emoji: "🫒", category: "fruits", serving: "100g", calories: 44, tags: ["Indian", "Vitamin C Bomb"], nutrients: [{ name: "Vitamin C", value: 60, color: "#FF9800" }, { name: "Antioxidants", value: 20, color: "#7B1FA2" }, { name: "Fiber", value: 8, color: "#388E3C" }, { name: "Iron", value: 5, color: "#795548" }, { name: "Calcium", value: 4, color: "#78909C" }, { name: "Vitamin A", value: 3, color: "#FF6B35" }] },
+            { id: 118, name: "Jamun", emoji: "🫐", category: "fruits", serving: "1 cup", calories: 75, tags: ["Indian", "Blood Sugar"], nutrients: [{ name: "Antioxidants", value: 40, color: "#7B1FA2" }, { name: "Vitamin C", value: 25, color: "#FF9800" }, { name: "Iron", value: 15, color: "#795548" }, { name: "Fiber", value: 10, color: "#388E3C" }, { name: "Potassium", value: 6, color: "#FFEB3B" }, { name: "Calcium", value: 4, color: "#78909C" }] },
+            { id: 119, name: "Chikoo (Sapota)", emoji: "🍑", category: "fruits", serving: "1 medium", calories: 83, tags: ["Indian", "Energy"], nutrients: [{ name: "Fiber", value: 35, color: "#388E3C" }, { name: "Vitamin C", value: 22, color: "#FF9800" }, { name: "Iron", value: 18, color: "#795548" }, { name: "Potassium", value: 12, color: "#FFEB3B" }, { name: "Vitamin A", value: 8, color: "#FF6B35" }, { name: "Calcium", value: 5, color: "#78909C" }] },
+            { id: 120, name: "Custard Apple", emoji: "🍈", category: "fruits", serving: "1 medium", calories: 136, tags: ["Indian", "B Vitamins"], nutrients: [{ name: "Vitamin C", value: 32, color: "#FF9800" }, { name: "B6", value: 25, color: "#9C27B0" }, { name: "Fiber", value: 18, color: "#388E3C" }, { name: "Potassium", value: 12, color: "#FFEB3B" }, { name: "Magnesium", value: 8, color: "#9C27B0" }, { name: "Iron", value: 5, color: "#795548" }] },
+            { id: 121, name: "Pear", emoji: "🍐", category: "fruits", serving: "1 medium", calories: 102, tags: ["Fiber", "Copper"], nutrients: [{ name: "Fiber", value: 40, color: "#388E3C" }, { name: "Vitamin C", value: 20, color: "#FF9800" }, { name: "Vitamin K", value: 15, color: "#4CAF50" }, { name: "Copper", value: 12, color: "#D4A574" }, { name: "Potassium", value: 8, color: "#FFEB3B" }, { name: "Antioxidants", value: 5, color: "#7B1FA2" }] },
+            { id: 122, name: "Peach", emoji: "🍑", category: "fruits", serving: "1 medium", calories: 59, tags: ["Vitamin A", "Vitamin C"], nutrients: [{ name: "Vitamin C", value: 35, color: "#FF9800" }, { name: "Vitamin A", value: 28, color: "#FF6B35" }, { name: "Fiber", value: 15, color: "#388E3C" }, { name: "Potassium", value: 12, color: "#FFEB3B" }, { name: "Niacin", value: 6, color: "#7B1FA2" }, { name: "Vitamin E", value: 4, color: "#8BC34A" }] },
+            { id: 123, name: "Apricot", emoji: "🍑", category: "fruits", serving: "4 fresh", calories: 67, tags: ["Vitamin A", "Potassium"], nutrients: [{ name: "Vitamin A", value: 40, color: "#FF6B35" }, { name: "Vitamin C", value: 22, color: "#FF9800" }, { name: "Potassium", value: 15, color: "#FFEB3B" }, { name: "Fiber", value: 10, color: "#388E3C" }, { name: "Vitamin E", value: 8, color: "#8BC34A" }, { name: "Antioxidants", value: 5, color: "#7B1FA2" }] },
+            { id: 124, name: "Cherry", emoji: "🍒", category: "fruits", serving: "1 cup", calories: 97, tags: ["Melatonin", "Antioxidants"], nutrients: [{ name: "Antioxidants", value: 38, color: "#7B1FA2" }, { name: "Vitamin C", value: 22, color: "#FF9800" }, { name: "Potassium", value: 18, color: "#FFEB3B" }, { name: "Fiber", value: 12, color: "#388E3C" }, { name: "Vitamin A", value: 6, color: "#FF6B35" }, { name: "Melatonin", value: 4, color: "#673AB7" }] },
+            { id: 125, name: "Lemon", emoji: "🍋", category: "fruits", serving: "1 medium", calories: 17, tags: ["Vitamin C", "Detox"], nutrients: [{ name: "Vitamin C", value: 55, color: "#FF9800" }, { name: "Citric Acid", value: 20, color: "#FFEB3B" }, { name: "Fiber", value: 10, color: "#388E3C" }, { name: "Potassium", value: 8, color: "#FFEB3B" }, { name: "Folate", value: 4, color: "#27AE60" }, { name: "B6", value: 3, color: "#9C27B0" }] },
+            { id: 126, name: "Grapefruit", emoji: "🍊", category: "fruits", serving: "1 medium", calories: 82, tags: ["Vitamin C", "Weight Loss"], nutrients: [{ name: "Vitamin C", value: 48, color: "#FF9800" }, { name: "Vitamin A", value: 18, color: "#FF6B35" }, { name: "Fiber", value: 14, color: "#388E3C" }, { name: "Potassium", value: 10, color: "#FFEB3B" }, { name: "Antioxidants", value: 6, color: "#7B1FA2" }, { name: "Folate", value: 4, color: "#27AE60" }] },
+            { id: 127, name: "Dates", emoji: "🍇", category: "fruits", serving: "4 dates", calories: 111, tags: ["Natural Sugar", "Potassium"], nutrients: [{ name: "Fiber", value: 35, color: "#388E3C" }, { name: "Potassium", value: 28, color: "#FFEB3B" }, { name: "Copper", value: 15, color: "#D4A574" }, { name: "Manganese", value: 10, color: "#6D4C41" }, { name: "Magnesium", value: 8, color: "#9C27B0" }, { name: "B6", value: 4, color: "#9C27B0" }] },
+            { id: 128, name: "Figs", emoji: "🍇", category: "fruits", serving: "4 dried", calories: 111, tags: ["Calcium", "Fiber"], nutrients: [{ name: "Fiber", value: 32, color: "#388E3C" }, { name: "Potassium", value: 25, color: "#FFEB3B" }, { name: "Calcium", value: 18, color: "#78909C" }, { name: "Manganese", value: 12, color: "#6D4C41" }, { name: "Magnesium", value: 8, color: "#9C27B0" }, { name: "Copper", value: 5, color: "#D4A574" }] },
+            { id: 129, name: "Coconut", emoji: "🥥", category: "fruits", serving: "1 cup shredded", calories: 283, tags: ["MCT", "Fiber"], nutrients: [{ name: "Fiber", value: 38, color: "#388E3C" }, { name: "Manganese", value: 28, color: "#6D4C41" }, { name: "Copper", value: 18, color: "#D4A574" }, { name: "Selenium", value: 8, color: "#FF9800" }, { name: "Iron", value: 5, color: "#795548" }, { name: "Potassium", value: 3, color: "#FFEB3B" }] },
+            { id: 130, name: "Dragon Fruit", emoji: "🐲", category: "fruits", serving: "1 medium", calories: 60, tags: ["Antioxidants", "Fiber"], nutrients: [{ name: "Vitamin C", value: 35, color: "#FF9800" }, { name: "Fiber", value: 28, color: "#388E3C" }, { name: "Antioxidants", value: 18, color: "#7B1FA2" }, { name: "Iron", value: 10, color: "#795548" }, { name: "Magnesium", value: 5, color: "#9C27B0" }, { name: "Calcium", value: 4, color: "#78909C" }] },
+
+            // ===== GRAINS (15 items) =====
+            { id: 131, name: "Brown Rice", emoji: "🍚", category: "grains", serving: "1 cup", calories: 216, tags: ["Fiber", "Manganese"], nutrients: [{ name: "Manganese", value: 35, color: "#6D4C41" }, { name: "Fiber", value: 20, color: "#388E3C" }, { name: "Selenium", value: 15, color: "#FF9800" }, { name: "Magnesium", value: 12, color: "#9C27B0" }, { name: "B Vitamins", value: 10, color: "#7B1FA2" }, { name: "Phosphorus", value: 8, color: "#4CAF50" }] },
+            { id: 132, name: "Quinoa", emoji: "🌾", category: "grains", serving: "1 cup", calories: 222, tags: ["Complete Protein", "Fiber"], nutrients: [{ name: "Protein", value: 28, color: "#E53935" }, { name: "Manganese", value: 22, color: "#6D4C41" }, { name: "Fiber", value: 18, color: "#388E3C" }, { name: "Phosphorus", value: 12, color: "#4CAF50" }, { name: "Magnesium", value: 12, color: "#9C27B0" }, { name: "Iron", value: 8, color: "#795548" }] },
+            { id: 133, name: "Oats", emoji: "🥣", category: "grains", serving: "1 cup", calories: 158, tags: ["Beta-Glucan", "Fiber"], nutrients: [{ name: "Fiber", value: 30, color: "#388E3C" }, { name: "Manganese", value: 25, color: "#6D4C41" }, { name: "Phosphorus", value: 15, color: "#4CAF50" }, { name: "Magnesium", value: 12, color: "#9C27B0" }, { name: "Iron", value: 10, color: "#795548" }, { name: "Zinc", value: 8, color: "#607D8B" }] },
+            { id: 134, name: "Barley", emoji: "🌾", category: "grains", serving: "1 cup", calories: 193, tags: ["Fiber King", "Selenium"], nutrients: [{ name: "Fiber", value: 35, color: "#388E3C" }, { name: "Selenium", value: 22, color: "#FF9800" }, { name: "Manganese", value: 18, color: "#6D4C41" }, { name: "Copper", value: 12, color: "#D4A574" }, { name: "Phosphorus", value: 8, color: "#4CAF50" }, { name: "Niacin", value: 5, color: "#7B1FA2" }] },
+            { id: 135, name: "Buckwheat", emoji: "🌾", category: "grains", serving: "1 cup", calories: 155, tags: ["Gluten Free", "Protein"], nutrients: [{ name: "Fiber", value: 28, color: "#388E3C" }, { name: "Manganese", value: 22, color: "#6D4C41" }, { name: "Protein", value: 18, color: "#E53935" }, { name: "Magnesium", value: 14, color: "#9C27B0" }, { name: "Copper", value: 10, color: "#D4A574" }, { name: "Niacin", value: 8, color: "#7B1FA2" }] },
+            { id: 136, name: "Millet", emoji: "🌾", category: "grains", serving: "1 cup", calories: 207, tags: ["Indian", "Gluten Free"], nutrients: [{ name: "Manganese", value: 32, color: "#6D4C41" }, { name: "Phosphorus", value: 25, color: "#4CAF50" }, { name: "Magnesium", value: 18, color: "#9C27B0" }, { name: "Fiber", value: 12, color: "#388E3C" }, { name: "Protein", value: 8, color: "#E53935" }, { name: "B Vitamins", value: 5, color: "#7B1FA2" }] },
+            { id: 137, name: "Ragi (Finger Millet)", emoji: "🌾", category: "grains", serving: "1 cup", calories: 328, tags: ["Indian", "Calcium King"], nutrients: [{ name: "Calcium", value: 38, color: "#78909C" }, { name: "Fiber", value: 22, color: "#388E3C" }, { name: "Iron", value: 18, color: "#795548" }, { name: "Protein", value: 10, color: "#E53935" }, { name: "Manganese", value: 8, color: "#6D4C41" }, { name: "Phosphorus", value: 4, color: "#4CAF50" }] },
+            { id: 138, name: "Jowar (Sorghum)", emoji: "🌾", category: "grains", serving: "1 cup", calories: 316, tags: ["Indian", "Gluten Free"], nutrients: [{ name: "Fiber", value: 35, color: "#388E3C" }, { name: "Protein", value: 22, color: "#E53935" }, { name: "Iron", value: 18, color: "#795548" }, { name: "Phosphorus", value: 12, color: "#4CAF50" }, { name: "Manganese", value: 8, color: "#6D4C41" }, { name: "Magnesium", value: 5, color: "#9C27B0" }] },
+            { id: 139, name: "Bajra (Pearl Millet)", emoji: "🌾", category: "grains", serving: "1 cup", calories: 378, tags: ["Indian", "Iron"], nutrients: [{ name: "Iron", value: 35, color: "#795548" }, { name: "Fiber", value: 25, color: "#388E3C" }, { name: "Protein", value: 18, color: "#E53935" }, { name: "Magnesium", value: 10, color: "#9C27B0" }, { name: "Zinc", value: 8, color: "#607D8B" }, { name: "Phosphorus", value: 4, color: "#4CAF50" }] },
+            { id: 140, name: "Amaranth", emoji: "🌾", category: "grains", serving: "1 cup", calories: 251, tags: ["Complete Protein", "Manganese"], nutrients: [{ name: "Manganese", value: 35, color: "#6D4C41" }, { name: "Protein", value: 25, color: "#E53935" }, { name: "Phosphorus", value: 18, color: "#4CAF50" }, { name: "Iron", value: 10, color: "#795548" }, { name: "Magnesium", value: 8, color: "#9C27B0" }, { name: "Fiber", value: 4, color: "#388E3C" }] },
+            { id: 141, name: "Bulgur Wheat", emoji: "🌾", category: "grains", serving: "1 cup", calories: 151, tags: ["Fiber", "Manganese"], nutrients: [{ name: "Fiber", value: 32, color: "#388E3C" }, { name: "Manganese", value: 25, color: "#6D4C41" }, { name: "Magnesium", value: 18, color: "#9C27B0" }, { name: "Iron", value: 12, color: "#795548" }, { name: "Protein", value: 8, color: "#E53935" }, { name: "B Vitamins", value: 5, color: "#7B1FA2" }] },
+            { id: 142, name: "Wild Rice", emoji: "🍚", category: "grains", serving: "1 cup", calories: 166, tags: ["Protein", "Fiber"], nutrients: [{ name: "Protein", value: 32, color: "#E53935" }, { name: "Fiber", value: 25, color: "#388E3C" }, { name: "Manganese", value: 18, color: "#6D4C41" }, { name: "Phosphorus", value: 12, color: "#4CAF50" }, { name: "Zinc", value: 8, color: "#607D8B" }, { name: "Magnesium", value: 5, color: "#9C27B0" }] },
+            { id: 143, name: "Farro", emoji: "🌾", category: "grains", serving: "1 cup", calories: 200, tags: ["Ancient Grain", "Fiber"], nutrients: [{ name: "Fiber", value: 35, color: "#388E3C" }, { name: "Protein", value: 28, color: "#E53935" }, { name: "Manganese", value: 18, color: "#6D4C41" }, { name: "Zinc", value: 10, color: "#607D8B" }, { name: "Magnesium", value: 5, color: "#9C27B0" }, { name: "B Vitamins", value: 4, color: "#7B1FA2" }] },
+            { id: 144, name: "Teff", emoji: "🌾", category: "grains", serving: "1 cup", calories: 255, tags: ["Iron King", "Calcium"], nutrients: [{ name: "Iron", value: 32, color: "#795548" }, { name: "Protein", value: 25, color: "#E53935" }, { name: "Fiber", value: 18, color: "#388E3C" }, { name: "Calcium", value: 12, color: "#78909C" }, { name: "Manganese", value: 8, color: "#6D4C41" }, { name: "Phosphorus", value: 5, color: "#4CAF50" }] },
+            { id: 145, name: "Poha (Flattened Rice)", emoji: "🍚", category: "grains", serving: "1 cup", calories: 180, tags: ["Indian", "Iron"], nutrients: [{ name: "Iron", value: 35, color: "#795548" }, { name: "Carbs", value: 28, color: "#FFC107" }, { name: "Fiber", value: 15, color: "#388E3C" }, { name: "Protein", value: 10, color: "#E53935" }, { name: "B Vitamins", value: 8, color: "#7B1FA2" }, { name: "Calcium", value: 4, color: "#78909C" }] },
+
+            // ===== DAIRY (10 items) =====
+            { id: 146, name: "Milk", emoji: "🥛", category: "dairy", serving: "1 cup", calories: 149, tags: ["Calcium", "Protein"], nutrients: [{ name: "Calcium", value: 35, color: "#78909C" }, { name: "Protein", value: 25, color: "#E53935" }, { name: "B12", value: 18, color: "#E91E63" }, { name: "Phosphorus", value: 12, color: "#4CAF50" }, { name: "Vitamin D", value: 6, color: "#FFC107" }, { name: "Potassium", value: 4, color: "#FFEB3B" }] },
+            { id: 147, name: "Cheddar Cheese", emoji: "🧀", category: "dairy", serving: "1 oz", calories: 113, tags: ["Calcium", "Protein"], nutrients: [{ name: "Calcium", value: 38, color: "#78909C" }, { name: "Protein", value: 28, color: "#E53935" }, { name: "B12", value: 15, color: "#E91E63" }, { name: "Phosphorus", value: 10, color: "#4CAF50" }, { name: "Zinc", value: 5, color: "#607D8B" }, { name: "Vitamin A", value: 4, color: "#FF6B35" }] },
+            { id: 148, name: "Mozzarella", emoji: "🧀", category: "dairy", serving: "1 oz", calories: 85, tags: ["Protein", "Calcium"], nutrients: [{ name: "Protein", value: 35, color: "#E53935" }, { name: "Calcium", value: 28, color: "#78909C" }, { name: "Phosphorus", value: 18, color: "#4CAF50" }, { name: "B12", value: 10, color: "#E91E63" }, { name: "Selenium", value: 5, color: "#FF9800" }, { name: "Zinc", value: 4, color: "#607D8B" }] },
+            { id: 149, name: "Feta Cheese", emoji: "🧀", category: "dairy", serving: "1 oz", calories: 75, tags: ["Calcium", "B12"], nutrients: [{ name: "Calcium", value: 35, color: "#78909C" }, { name: "Protein", value: 25, color: "#E53935" }, { name: "B12", value: 18, color: "#E91E63" }, { name: "Phosphorus", value: 12, color: "#4CAF50" }, { name: "Riboflavin", value: 6, color: "#F4D03F" }, { name: "Sodium", value: 4, color: "#78909C" }] },
+            { id: 150, name: "Parmesan", emoji: "🧀", category: "dairy", serving: "1 oz", calories: 111, tags: ["Calcium King", "Protein"], nutrients: [{ name: "Calcium", value: 42, color: "#78909C" }, { name: "Protein", value: 32, color: "#E53935" }, { name: "Phosphorus", value: 12, color: "#4CAF50" }, { name: "B12", value: 8, color: "#E91E63" }, { name: "Sodium", value: 3, color: "#78909C" }, { name: "Vitamin A", value: 3, color: "#FF6B35" }] },
+            { id: 151, name: "Buttermilk", emoji: "🥛", category: "dairy", serving: "1 cup", calories: 99, tags: ["Probiotic", "Calcium"], nutrients: [{ name: "Calcium", value: 32, color: "#78909C" }, { name: "Probiotics", value: 28, color: "#00BCD4" }, { name: "Protein", value: 18, color: "#E53935" }, { name: "B12", value: 12, color: "#E91E63" }, { name: "Riboflavin", value: 6, color: "#F4D03F" }, { name: "Phosphorus", value: 4, color: "#4CAF50" }] },
+            { id: 152, name: "Kefir", emoji: "🥛", category: "dairy", serving: "1 cup", calories: 104, tags: ["Probiotic King", "Calcium"], nutrients: [{ name: "Probiotics", value: 40, color: "#00BCD4" }, { name: "Protein", value: 22, color: "#E53935" }, { name: "Calcium", value: 18, color: "#78909C" }, { name: "B12", value: 10, color: "#E91E63" }, { name: "Phosphorus", value: 6, color: "#4CAF50" }, { name: "Riboflavin", value: 4, color: "#F4D03F" }] },
+            { id: 153, name: "Curd/Dahi", emoji: "🥛", category: "dairy", serving: "1 cup", calories: 98, tags: ["Indian", "Probiotic"], nutrients: [{ name: "Probiotics", value: 35, color: "#00BCD4" }, { name: "Protein", value: 25, color: "#E53935" }, { name: "Calcium", value: 20, color: "#78909C" }, { name: "B12", value: 10, color: "#E91E63" }, { name: "Phosphorus", value: 6, color: "#4CAF50" }, { name: "Riboflavin", value: 4, color: "#F4D03F" }] },
+            { id: 154, name: "Ghee", emoji: "🧈", category: "dairy", serving: "1 tbsp", calories: 112, tags: ["Indian", "Vitamin A"], nutrients: [{ name: "Healthy Fats", value: 45, color: "#8BC34A" }, { name: "Vitamin A", value: 25, color: "#FF6B35" }, { name: "Vitamin E", value: 15, color: "#8BC34A" }, { name: "Vitamin K2", value: 8, color: "#4CAF50" }, { name: "Butyric Acid", value: 5, color: "#795548" }, { name: "CLA", value: 2, color: "#0288D1" }] },
+            { id: 155, name: "Ricotta", emoji: "🧀", category: "dairy", serving: "1/2 cup", calories: 171, tags: ["Protein", "Calcium"], nutrients: [{ name: "Protein", value: 35, color: "#E53935" }, { name: "Calcium", value: 28, color: "#78909C" }, { name: "Selenium", value: 18, color: "#FF9800" }, { name: "Phosphorus", value: 10, color: "#4CAF50" }, { name: "B12", value: 5, color: "#E91E63" }, { name: "Riboflavin", value: 4, color: "#F4D03F" }] },
+
+            // ===== SNACKS & OTHERS (10 items) =====
+            { id: 156, name: "Dark Chocolate 85%", emoji: "🍫", category: "snacks", serving: "1 oz", calories: 170, tags: ["Antioxidants", "Magnesium"], nutrients: [{ name: "Antioxidants", value: 38, color: "#7B1FA2" }, { name: "Iron", value: 22, color: "#795548" }, { name: "Magnesium", value: 18, color: "#9C27B0" }, { name: "Copper", value: 12, color: "#D4A574" }, { name: "Fiber", value: 6, color: "#388E3C" }, { name: "Manganese", value: 4, color: "#6D4C41" }] },
+            { id: 157, name: "Hummus", emoji: "🫘", category: "snacks", serving: "1/4 cup", calories: 104, tags: ["Fiber", "Protein"], nutrients: [{ name: "Fiber", value: 28, color: "#388E3C" }, { name: "Protein", value: 22, color: "#E53935" }, { name: "Healthy Fats", value: 20, color: "#8BC34A" }, { name: "Iron", value: 12, color: "#795548" }, { name: "Folate", value: 10, color: "#27AE60" }, { name: "Manganese", value: 8, color: "#6D4C41" }] },
+            { id: 158, name: "Popcorn (Air-popped)", emoji: "🍿", category: "snacks", serving: "3 cups", calories: 93, tags: ["Fiber", "Low Cal"], nutrients: [{ name: "Fiber", value: 35, color: "#388E3C" }, { name: "Antioxidants", value: 25, color: "#7B1FA2" }, { name: "Manganese", value: 18, color: "#6D4C41" }, { name: "Phosphorus", value: 10, color: "#4CAF50" }, { name: "Magnesium", value: 8, color: "#9C27B0" }, { name: "Zinc", value: 4, color: "#607D8B" }] },
+            { id: 159, name: "Olive Oil", emoji: "🫒", category: "oils", serving: "1 tbsp", calories: 119, tags: ["Heart Healthy", "MUFA"], nutrients: [{ name: "Monounsaturated", value: 55, color: "#8BC34A" }, { name: "Vitamin E", value: 22, color: "#8BC34A" }, { name: "Antioxidants", value: 15, color: "#7B1FA2" }, { name: "Vitamin K", value: 5, color: "#4CAF50" }, { name: "Polyphenols", value: 3, color: "#9C27B0" }] },
+            { id: 160, name: "Green Tea", emoji: "🍵", category: "beverages", serving: "1 cup", calories: 2, tags: ["Antioxidants", "Metabolism"], nutrients: [{ name: "Antioxidants", value: 45, color: "#7B1FA2" }, { name: "L-Theanine", value: 25, color: "#00BCD4" }, { name: "Catechins", value: 18, color: "#4CAF50" }, { name: "Caffeine", value: 8, color: "#795548" }, { name: "Fluoride", value: 4, color: "#607D8B" }] },
+            { id: 161, name: "Coconut Water", emoji: "🥥", category: "beverages", serving: "1 cup", calories: 46, tags: ["Electrolytes", "Potassium"], nutrients: [{ name: "Potassium", value: 40, color: "#FFEB3B" }, { name: "Electrolytes", value: 28, color: "#00BCD4" }, { name: "Sodium", value: 12, color: "#78909C" }, { name: "Magnesium", value: 10, color: "#9C27B0" }, { name: "Manganese", value: 6, color: "#6D4C41" }, { name: "Vitamin C", value: 4, color: "#FF9800" }] },
+            { id: 162, name: "Turmeric", emoji: "🧡", category: "spices", serving: "1 tsp", calories: 9, tags: ["Anti-inflammatory", "Curcumin"], nutrients: [{ name: "Curcumin", value: 45, color: "#FF9800" }, { name: "Manganese", value: 22, color: "#6D4C41" }, { name: "Iron", value: 16, color: "#795548" }, { name: "Antioxidants", value: 10, color: "#7B1FA2" }, { name: "Fiber", value: 4, color: "#388E3C" }, { name: "Vitamin C", value: 3, color: "#FF9800" }] },
+            { id: 163, name: "Ginger", emoji: "🫚", category: "spices", serving: "1 tbsp", calories: 5, tags: ["Digestive", "Anti-nausea"], nutrients: [{ name: "Gingerol", value: 40, color: "#FFEB3B" }, { name: "Antioxidants", value: 25, color: "#7B1FA2" }, { name: "Manganese", value: 15, color: "#6D4C41" }, { name: "Potassium", value: 10, color: "#FFEB3B" }, { name: "Copper", value: 6, color: "#D4A574" }, { name: "Magnesium", value: 4, color: "#9C27B0" }] },
+            { id: 164, name: "Cinnamon", emoji: "🌿", category: "spices", serving: "1 tsp", calories: 6, tags: ["Blood Sugar", "Antioxidants"], nutrients: [{ name: "Antioxidants", value: 45, color: "#7B1FA2" }, { name: "Manganese", value: 28, color: "#6D4C41" }, { name: "Fiber", value: 12, color: "#388E3C" }, { name: "Calcium", value: 8, color: "#78909C" }, { name: "Iron", value: 5, color: "#795548" }, { name: "Vitamin K", value: 2, color: "#4CAF50" }] },
+            { id: 165, name: "Honey (Raw)", emoji: "🍯", category: "snacks", serving: "1 tbsp", calories: 64, tags: ["Natural Sugar", "Antibacterial"], nutrients: [{ name: "Antioxidants", value: 35, color: "#7B1FA2" }, { name: "Enzymes", value: 28, color: "#00BCD4" }, { name: "Natural Sugars", value: 22, color: "#FFC107" }, { name: "Minerals", value: 8, color: "#78909C" }, { name: "B Vitamins", value: 4, color: "#7B1FA2" }, { name: "Vitamin C", value: 3, color: "#FF9800" }] }
+        ];
+
+        const categories = [
+            { id: 'all', name: 'All Foods', emoji: '🍽️', count: allFoods.length },
+            { id: 'proteins', name: 'Proteins', emoji: '🍗', count: allFoods.filter(f => f.category === 'proteins').length },
+            { id: 'legumes', name: 'Legumes & Dals', emoji: '🫘', count: allFoods.filter(f => f.category === 'legumes').length },
+            { id: 'nuts', name: 'Nuts & Seeds', emoji: '🌰', count: allFoods.filter(f => f.category === 'nuts').length },
+            { id: 'vegetables', name: 'Vegetables', emoji: '🥬', count: allFoods.filter(f => f.category === 'vegetables').length },
+            { id: 'fruits', name: 'Fruits', emoji: '🍎', count: allFoods.filter(f => f.category === 'fruits').length },
+            { id: 'grains', name: 'Grains & Millets', emoji: '🌾', count: allFoods.filter(f => f.category === 'grains').length },
+            { id: 'dairy', name: 'Dairy', emoji: '🥛', count: allFoods.filter(f => f.category === 'dairy').length },
+            { id: 'snacks', name: 'Snacks & Others', emoji: '🍫', count: allFoods.filter(f => ['snacks', 'oils', 'beverages', 'spices'].includes(f.category)).length }
+        ];
+
+        // Pie Chart Component
+        const PieChart = ({ nutrients }) => {
+            const createConicGradient = () => {
+                let gradient = 'conic-gradient(';
+                let currentAngle = 0;
+                nutrients.forEach((n, i) => {
+                    const endAngle = currentAngle + (n.value * 3.6);
+                    gradient += `${n.color} ${currentAngle}deg ${endAngle}deg`;
+                    if (i < nutrients.length - 1) gradient += ', ';
+                    currentAngle = endAngle;
+                });
+                gradient += ')';
+                return gradient;
+            };
+
+            return (
+                <div className="pie-chart-container">
+                    <div className="pie-chart-wrapper">
+                        <div className="pie-chart" style={{ background: createConicGradient() }}>
+                            <div className="pie-chart-center" />
+                        </div>
+                    </div>
+                    <div className="nutrient-legend">
+                        {nutrients.map((n, i) => (
+                            <div key={i} className="legend-item">
+                                <div className="legend-dot" style={{ background: n.color }} />
+                                <span className="legend-text">{n.name}</span>
+                                <span className="legend-value">{n.value}%</span>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            );
+        };
+
+        // Food Card Component
+        const FoodCard = ({ food, index }) => (
+            <div className="food-card" style={{ animationDelay: `${index * 0.03}s` }}>
+                <div className="food-card-header">
+                    <div className="food-card-emoji">{food.emoji}</div>
+                    <div className="food-card-info">
+                        <h3>{food.name}</h3>
+                        <p>{food.serving}</p>
+                    </div>
+                    <div className="food-card-calories">
+                        <span>{food.calories}</span>
+                        <small>calories</small>
+                    </div>
+                </div>
+                <PieChart nutrients={food.nutrients} />
+                <div className="food-tags">
+                    {food.tags.map((tag, i) => (
+                        <span key={i} className="food-tag">{tag}</span>
+                    ))}
+                </div>
+            </div>
+        );
+
+        // Main App
+        const App = () => {
+            const [activeCategory, setActiveCategory] = useState('all');
+            const [searchTerm, setSearchTerm] = useState('');
+
+            const filteredFoods = useMemo(() => {
+                let foods = allFoods;
+                
+                if (activeCategory !== 'all') {
+                    if (activeCategory === 'snacks') {
+                        foods = foods.filter(f => ['snacks', 'oils', 'beverages', 'spices'].includes(f.category));
+                    } else {
+                        foods = foods.filter(f => f.category === activeCategory);
+                    }
+                }
+                
+                if (searchTerm) {
+                    foods = foods.filter(f => 
+                        f.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                        f.tags.some(t => t.toLowerCase().includes(searchTerm.toLowerCase()))
+                    );
+                }
+                
+                return foods;
+            }, [activeCategory, searchTerm]);
+
+            return (
+                <div>
+                    <header className="header">
+                        <div className="header-content">
+                            <div className="logo">
+                                <span className="logo-icon">🥗</span>
+                                <span className="logo-text">NutriVita Pro</span>
+                            </div>
+                            <nav className="nav-tabs">
+                                <a href="index.html" className="nav-tab">🧬 Nutrients</a>
+                                <span className="nav-tab active">🍽️ Foods</span>
+                                <a href="diet-planner.html" className="nav-tab">📋 Diet Planner</a>
+                            </nav>
+                        </div>
+                    </header>
+
+                    <main className="main-container">
+                        <div className="page-title">
+                            <h1>🍽️ Complete Food Database</h1>
+                            <p>165+ whole foods with accurate nutrient pie charts</p>
+                        </div>
+
+                        <div className="stats-bar">
+                            <div className="stat-item">
+                                <div className="stat-number">165+</div>
+                                <div className="stat-label">Total Foods</div>
+                            </div>
+                            <div className="stat-item">
+                                <div className="stat-number">35+</div>
+                                <div className="stat-label">Indian Foods</div>
+                            </div>
+                            <div className="stat-item">
+                                <div className="stat-number">9</div>
+                                <div className="stat-label">Categories</div>
+                            </div>
+                            <div className="stat-item">
+                                <div className="stat-number">{filteredFoods.length}</div>
+                                <div className="stat-label">Showing Now</div>
+                            </div>
+                        </div>
+
+                        <div className="search-box">
+                            <input
+                                type="text"
+                                className="search-input"
+                                placeholder="🔍 Search foods or tags (e.g. 'Indian', 'Protein', 'Omega-3')..."
+                                value={searchTerm}
+                                onChange={(e) => setSearchTerm(e.target.value)}
+                            />
+                        </div>
+
+                        <div className="category-filter">
+                            {categories.map(cat => (
+                                <button
+                                    key={cat.id}
+                                    className={`category-btn ${activeCategory === cat.id ? 'active' : ''}`}
+                                    onClick={() => setActiveCategory(cat.id)}
+                                >
+                                    <span>{cat.emoji}</span> {cat.name} ({cat.count})
+                                </button>
+                            ))}
+                        </div>
+
+                        <div className="foods-grid">
+                            {filteredFoods.map((food, idx) => (
+                                <FoodCard key={food.id} food={food} index={idx} />
+                            ))}
+                        </div>
+                    </main>
+                </div>
+            );
+        };
+
+        ReactDOM.render(<App />, document.getElementById('root'));
+    </script>
+</body>
+</html>

@@ -1,0 +1,1425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NutriVita Pro - Complete Nutrition Guide</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/png" href="images/favicon.png">
+
+    <style>
+        :root {
+            --bg-dark: #0a0f1a;
+            --bg-card: #141b2d;
+            --bg-card-hover: #1a2440;
+            --accent-gold: #d4af37;
+            --accent-green: #22c55e;
+            --accent-blue: #3b82f6;
+            --accent-purple: #a855f7;
+            --accent-rose: #f43f5e;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --border-color: #1e293b;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        /* Animations */
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+        
+        @keyframes shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+        
+        @keyframes glow {
+            0%, 100% { box-shadow: 0 0 5px var(--accent-gold); }
+            50% { box-shadow: 0 0 20px var(--accent-gold), 0 0 40px var(--accent-gold); }
+        }
+        
+        /* Header Styles */
+        .header {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            padding: 20px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .logo-icon {
+            font-size: 32px;
+        }
+        
+        .logo-text {
+            font-family: 'Playfair Display', serif;
+            font-size: 28px;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--accent-gold), #f4e4bc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .nav-tabs {
+            display: flex;
+            gap: 8px;
+            background: rgba(0,0,0,0.3);
+            padding: 6px;
+            border-radius: 16px;
+        }
+        
+        .nav-tab {
+            padding: 12px 24px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .nav-tab:hover {
+            background: rgba(255,255,255,0.05);
+            color: var(--text-primary);
+        }
+        
+        .nav-tab.active {
+            background: linear-gradient(135deg, var(--accent-gold), #f4d03f);
+            color: #000;
+            font-weight: 600;
+        }
+        
+        /* Main Container */
+        .main-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 32px 24px;
+        }
+        
+        /* Page Title */
+        .page-title {
+            text-align: center;
+            margin-bottom: 48px;
+        }
+        
+        .page-title h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 48px;
+            font-weight: 700;
+            margin-bottom: 16px;
+            background: linear-gradient(135deg, #fff, var(--accent-gold));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .page-title p {
+            color: var(--text-secondary);
+            font-size: 18px;
+        }
+        
+        /* Nutrient Section */
+        .nutrient-section {
+            background: var(--bg-card);
+            border-radius: 24px;
+            padding: 32px;
+            margin-bottom: 32px;
+            border: 1px solid var(--border-color);
+            animation: fadeInUp 0.6s ease forwards;
+        }
+        
+        .nutrient-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .nutrient-icon {
+            width: 64px;
+            height: 64px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+        }
+        
+        .nutrient-info h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 28px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        
+        .nutrient-info p {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+        
+        .daily-value {
+            margin-left: auto;
+            background: rgba(212, 175, 55, 0.15);
+            padding: 8px 16px;
+            border-radius: 12px;
+            border: 1px solid var(--accent-gold);
+        }
+        
+        .daily-value span {
+            color: var(--accent-gold);
+            font-weight: 600;
+        }
+        
+        /* Food Rating Grid */
+        .foods-rating-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 16px;
+        }
+        
+        .food-rating-card {
+            background: var(--bg-dark);
+            border-radius: 16px;
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            transition: all 0.3s ease;
+            border: 1px solid transparent;
+        }
+        
+        .food-rating-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--accent-gold);
+            box-shadow: 0 8px 32px rgba(212, 175, 55, 0.15);
+        }
+        
+        .food-emoji {
+            font-size: 36px;
+            width: 56px;
+            height: 56px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255,255,255,0.05);
+            border-radius: 12px;
+        }
+        
+        .food-details {
+            flex: 1;
+        }
+        
+        .food-name {
+            font-weight: 600;
+            font-size: 15px;
+            margin-bottom: 4px;
+        }
+        
+        .food-amount {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+        
+        /* Rating Bar */
+        .rating-bar-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .rating-bar {
+            flex: 1;
+            height: 10px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 5px;
+            overflow: hidden;
+        }
+        
+        .rating-fill {
+            height: 100%;
+            border-radius: 5px;
+            transition: width 1s ease;
+        }
+        
+        .rating-number {
+            font-weight: 700;
+            font-size: 14px;
+            min-width: 45px;
+            text-align: right;
+        }
+        
+        /* Foods Page Styles */
+        .category-filter {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-bottom: 32px;
+        }
+        
+        .category-btn {
+            padding: 10px 20px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .category-btn:hover {
+            border-color: var(--accent-gold);
+            color: var(--text-primary);
+        }
+        
+        .category-btn.active {
+            background: linear-gradient(135deg, var(--accent-gold), #f4d03f);
+            color: #000;
+            border-color: var(--accent-gold);
+        }
+        
+        /* Food Pie Chart Card */
+        .foods-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 24px;
+        }
+        
+        .food-card {
+            background: var(--bg-card);
+            border-radius: 20px;
+            padding: 24px;
+            border: 1px solid var(--border-color);
+            transition: all 0.3s ease;
+            animation: fadeInUp 0.6s ease forwards;
+        }
+        
+        .food-card:hover {
+            transform: translateY(-8px);
+            border-color: var(--accent-gold);
+            box-shadow: 0 16px 48px rgba(212, 175, 55, 0.15);
+        }
+        
+        .food-card-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+        
+        .food-card-emoji {
+            font-size: 48px;
+            width: 72px;
+            height: 72px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, rgba(212, 175, 55, 0.1), rgba(212, 175, 55, 0.05));
+            border-radius: 16px;
+        }
+        
+        .food-card-info h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        
+        .food-card-info p {
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+        
+        .food-card-calories {
+            margin-left: auto;
+            text-align: right;
+        }
+        
+        .food-card-calories span {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--accent-gold);
+        }
+        
+        .food-card-calories small {
+            display: block;
+            font-size: 11px;
+            color: var(--text-secondary);
+        }
+        
+        /* Pie Chart */
+        .pie-chart-container {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+        }
+        
+        .pie-chart {
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            position: relative;
+            flex-shrink: 0;
+        }
+        
+        .pie-chart-center {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 50px;
+            height: 50px;
+            background: var(--bg-card);
+            border-radius: 50%;
+        }
+        
+        .nutrient-legend {
+            flex: 1;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+        }
+        
+        .legend-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+        
+        .legend-text {
+            color: var(--text-secondary);
+        }
+        
+        .legend-value {
+            font-weight: 600;
+            margin-left: auto;
+        }
+        
+        /* Diet Planner Page */
+        .diet-planner {
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 32px;
+        }
+        
+        .food-palette {
+            background: var(--bg-card);
+            border-radius: 20px;
+            padding: 24px;
+            border: 1px solid var(--border-color);
+            max-height: calc(100vh - 200px);
+            overflow-y: auto;
+            position: sticky;
+            top: 120px;
+        }
+        
+        .food-palette h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 20px;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .palette-search {
+            width: 100%;
+            padding: 12px 16px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            font-size: 14px;
+            margin-bottom: 16px;
+        }
+        
+        .palette-search:focus {
+            outline: none;
+            border-color: var(--accent-gold);
+        }
+        
+        .draggable-foods {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        
+        .draggable-food {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 14px;
+            background: var(--bg-dark);
+            border-radius: 10px;
+            cursor: grab;
+            transition: all 0.2s ease;
+            border: 1px solid transparent;
+            font-size: 13px;
+        }
+        
+        .draggable-food:hover {
+            border-color: var(--accent-gold);
+            transform: scale(1.05);
+        }
+        
+        .draggable-food:active {
+            cursor: grabbing;
+        }
+        
+        .draggable-food .emoji {
+            font-size: 20px;
+        }
+        
+        /* Meal Sections */
+        .meal-sections {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+        
+        .meal-section {
+            background: var(--bg-card);
+            border-radius: 20px;
+            padding: 24px;
+            border: 1px solid var(--border-color);
+            min-height: 150px;
+            transition: all 0.3s ease;
+        }
+        
+        .meal-section.drag-over {
+            border-color: var(--accent-gold);
+            background: rgba(212, 175, 55, 0.05);
+        }
+        
+        .meal-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .meal-icon {
+            font-size: 28px;
+        }
+        
+        .meal-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 22px;
+            font-weight: 600;
+        }
+        
+        .meal-time {
+            margin-left: auto;
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+        
+        .meal-foods {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            min-height: 60px;
+        }
+        
+        .meal-food-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 16px;
+            background: var(--bg-dark);
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            font-size: 14px;
+            animation: fadeInUp 0.3s ease;
+        }
+        
+        .meal-food-item .emoji {
+            font-size: 22px;
+        }
+        
+        .remove-food {
+            background: none;
+            border: none;
+            color: var(--accent-rose);
+            cursor: pointer;
+            padding: 2px 6px;
+            font-size: 16px;
+            opacity: 0.6;
+            transition: opacity 0.2s;
+        }
+        
+        .remove-food:hover {
+            opacity: 1;
+        }
+        
+        .drop-placeholder {
+            color: var(--text-secondary);
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 20px;
+            border: 2px dashed var(--border-color);
+            border-radius: 12px;
+            width: 100%;
+            justify-content: center;
+        }
+        
+        /* Nutrition Summary */
+        .nutrition-summary {
+            margin-top: 32px;
+            background: linear-gradient(135deg, rgba(212, 175, 55, 0.1), rgba(34, 197, 94, 0.1));
+            border-radius: 20px;
+            padding: 24px;
+            border: 1px solid var(--accent-gold);
+        }
+        
+        .summary-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 22px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 16px;
+        }
+        
+        .summary-item {
+            background: var(--bg-card);
+            padding: 16px;
+            border-radius: 12px;
+            text-align: center;
+        }
+        
+        .summary-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--accent-gold);
+        }
+        
+        .summary-label {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+        
+        /* Clear Plan Button */
+        .clear-plan-btn {
+            margin-left: auto;
+            padding: 8px 16px;
+            background: transparent;
+            border: 1px solid var(--accent-rose);
+            color: var(--accent-rose);
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.2s;
+        }
+        
+        .clear-plan-btn:hover {
+            background: var(--accent-rose);
+            color: #fff;
+        }
+        
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: var(--bg-dark);
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--accent-gold);
+        }
+        
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .diet-planner {
+                grid-template-columns: 1fr;
+            }
+            
+            .food-palette {
+                position: static;
+                max-height: 400px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 16px;
+            }
+            
+            .nav-tabs {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            
+            .page-title h1 {
+                font-size: 32px;
+            }
+            
+            .foods-rating-grid,
+            .foods-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .pie-chart-container {
+                flex-direction: column;
+            }
+        }
+        
+        /* Logo styles */
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.logo-icon {
+    width: 36px;
+    height: 36px;
+    object-fit: contain;
+}
+
+
+
+
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useMemo, useCallback } = React;
+
+        // ============ NUTRIENTS DATA WITH 20+ FOODS EACH ============
+        const nutrientsData = {
+            vitaminA: {
+                name: "Vitamin A",
+                emoji: "🥕",
+                color: "#FF6B35",
+                benefits: "Vision health, immune function, skin health, cell growth",
+                dailyValue: "900 mcg RAE",
+                foods: [
+                    
+                    { name: "Sweet Potato", emoji: "🍠", rating: 9.5, amount: "1403 mcg/medium" },
+                    { name: "Carrots", emoji: "🥕", rating: 9, amount: "835 mcg/medium" },
+                    { name: "Spinach", emoji: "🥬", rating: 8.5, amount: "573 mcg/cup" },
+                    { name: "Pumpkin", emoji: "🎃", rating: 8, amount: "953 mcg/cup" },
+                    { name: "Kale", emoji: "🥗", rating: 8, amount: "443 mcg/cup" },
+                    { name: "Collard Greens", emoji: "🥬", rating: 7.5, amount: "722 mcg/cup" },
+                    { name: "Butternut Squash", emoji: "🎃", rating: 7.5, amount: "572 mcg/cup" },
+                    { name: "Red Bell Pepper", emoji: "🫑", rating: 7, amount: "234 mcg/large" },
+                    { name: "Turnip Greens", emoji: "🥬", rating: 7, amount: "549 mcg/cup" },
+                    { name: "Cantaloupe", emoji: "🍈", rating: 6.5, amount: "270 mcg/cup" },
+                    { name: "Mango", emoji: "🥭", rating: 6.5, amount: "181 mcg/cup" },
+                    { name: "Dandelion Greens", emoji: "🌿", rating: 6.5, amount: "358 mcg/cup" },
+                    { name: "Papaya", emoji: "🍑", rating: 6, amount: "135 mcg/cup" },
+                    { name: "Apricots", emoji: "🍑", rating: 5.5, amount: "158 mcg/cup" },
+                    { name: "Eggs", emoji: "🥚", rating: 5, amount: "80 mcg/egg" },
+                    { name: "Broccoli", emoji: "🥦", rating: 5, amount: "120 mcg/cup" },
+                    { name: "Tomatoes", emoji: "🍅", rating: 4.5, amount: "75 mcg/medium" },
+                    { name: "Romaine Lettuce", emoji: "🥬", rating: 4, amount: "205 mcg/cup" },
+                    { name: "Cheddar Cheese", emoji: "🧀", rating: 3.5, amount: "75 mcg/oz" }
+                ]
+            },
+            vitaminB12: {
+                name: "Vitamin B12",
+                emoji: "🐟",
+                color: "#E91E63",
+                benefits: "Nerve function, red blood cells, DNA synthesis, energy, brain health",
+                dailyValue: "2.4 mcg",
+                foods: [
+                    { name: "Clams", emoji: "🦪", rating: 10, amount: "84 mcg/3oz" },
+                    
+                    { name: "Mussels", emoji: "🦪", rating: 9, amount: "20.4 mcg/3oz" },
+                    { name: "Sardines", emoji: "🐟", rating: 9, amount: "7.6 mcg/3oz" },
+                    { name: "Salmon", emoji: "🐟", rating: 8.5, amount: "4.8 mcg/3oz" },
+                    { name: "Tuna", emoji: "🐟", rating: 8, amount: "2.5 mcg/3oz" },
+                    { name: "Trout", emoji: "🐟", rating: 8, amount: "5.4 mcg/3oz" },
+                    { name: "Nutritional Yeast", emoji: "🍞", rating: 7.5, amount: "8.3 mcg/tbsp" },
+                    
+                    { name: "Fortified Cereals", emoji: "🥣", rating: 7, amount: "6 mcg/serving" },
+                    { name: "Octopus", emoji: "🐙", rating: 7, amount: "30 mcg/3oz" },
+                    { name: "Greek Yogurt", emoji: "🥛", rating: 6.5, amount: "1.3 mcg/cup" },
+                    { name: "Eggs", emoji: "🥚", rating: 6, amount: "0.6 mcg/egg" },
+                    { name: "Crab", emoji: "🦀", rating: 6, amount: "9.8 mcg/3oz" },
+                    { name: "Swiss Cheese", emoji: "🧀", rating: 5.5, amount: "0.9 mcg/oz" },
+                    { name: "Milk", emoji: "🥛", rating: 5.5, amount: "1.2 mcg/cup" },
+                    { name: "Cottage Cheese", emoji: "🧀", rating: 5, amount: "1.4 mcg/cup" },
+                    { name: "Chicken", emoji: "🍗", rating: 5, amount: "0.3 mcg/3oz" },
+                    { name: "Turkey", emoji: "🦃", rating: 4.5, amount: "0.3 mcg/3oz" },
+                    { name: "Shrimp", emoji: "🦐", rating: 5, amount: "1.4 mcg/3oz" }
+                ]
+            },
+            vitaminC: {
+                name: "Vitamin C",
+                emoji: "🍊",
+                color: "#FF9800",
+                benefits: "Immune function, collagen synthesis, iron absorption, antioxidant",
+                dailyValue: "90 mg",
+                foods: [
+                    { name: "Amla", emoji: "🫒", rating: 10, amount: "600-800 mg/100g" },
+                    { name: "Guava", emoji: "🍈", rating: 9.5, amount: "377 mg/cup" },
+                    { name: "Red Bell Pepper", emoji: "🫑", rating: 9, amount: "190 mg/cup" },
+                    { name: "Kiwi", emoji: "🥝", rating: 8.5, amount: "167 mg/cup" },
+                    { name: "Strawberries", emoji: "🍓", rating: 8, amount: "98 mg/cup" },
+                    { name: "Oranges", emoji: "🍊", rating: 7.5, amount: "96 mg/large" },
+                    { name: "Papaya", emoji: "🍑", rating: 7.5, amount: "88 mg/cup" },
+                    { name: "Brussels Sprouts", emoji: "🥬", rating: 7, amount: "97 mg/cup" },
+                    { name: "Broccoli", emoji: "🥦", rating: 7, amount: "81 mg/cup" },
+                    { name: "Pineapple", emoji: "🍍", rating: 6.5, amount: "79 mg/cup" },
+                    { name: "Mango", emoji: "🥭", rating: 6, amount: "60 mg/cup" },
+                    { name: "Lemon", emoji: "🍋", rating: 6, amount: "83 mg/cup juice" },
+                    { name: "Cauliflower", emoji: "🥦", rating: 6, amount: "52 mg/cup" },
+                    { name: "Kale", emoji: "🥗", rating: 5.5, amount: "80 mg/cup" },
+                    { name: "Grapefruit", emoji: "🍊", rating: 5.5, amount: "79 mg/fruit" },
+                    { name: "Cantaloupe", emoji: "🍈", rating: 5, amount: "65 mg/cup" },
+                    { name: "Tomatoes", emoji: "🍅", rating: 5, amount: "23 mg/medium" },
+                    { name: "Cabbage", emoji: "🥬", rating: 5, amount: "37 mg/cup" },
+                    { name: "Spinach", emoji: "🥬", rating: 4, amount: "17 mg/cup" },
+                    { name: "Blueberries", emoji: "🫐", rating: 3, amount: "14 mg/cup" }
+                ]
+            },
+            vitaminD: {
+                name: "Vitamin D",
+                emoji: "☀️",
+                color: "#FFC107",
+                benefits: "Bone health, calcium absorption, immune function, mood regulation",
+                dailyValue: "20 mcg (800 IU)",
+                foods: [
+                    { name: "Cod Liver Oil", emoji: "🐟", rating: 10, amount: "34 mcg/tsp" },
+                    { name: "Salmon", emoji: "🐟", rating: 9.5, amount: "14.2 mcg/3oz" },
+                    { name: "Trout", emoji: "🐟", rating: 8.5, amount: "16.2 mcg/3oz" },
+                    { name: "Mackerel", emoji: "🐟", rating: 8.5, amount: "9.7 mcg/3oz" },
+                    { name: "Swordfish", emoji: "🐟", rating: 9, amount: "14.1 mcg/3oz" },
+                    { name: "Sardines", emoji: "🐟", rating: 8, amount: "4.1 mcg/3oz" },
+                    { name: "Herring", emoji: "🐟", rating: 8, amount: "4.1 mcg/3oz" },
+                    { name: "Tuna", emoji: "🐟", rating: 7.5, amount: "5.7 mcg/3oz" },
+                    { name: "Fortified Milk", emoji: "🥛", rating: 7, amount: "2.9 mcg/cup" },
+                    { name: "Fortified OJ", emoji: "🍊", rating: 6.5, amount: "2.5 mcg/cup" },
+                    { name: "Halibut", emoji: "🐟", rating: 6.5, amount: "4.9 mcg/3oz" },
+                    { name: "Mushrooms (UV)", emoji: "🍄", rating: 6, amount: "9.2 mcg/cup" },
+                    { name: "Egg Yolks", emoji: "🥚", rating: 6, amount: "1.1 mcg/yolk" },
+                    { name: "Fortified Cereals", emoji: "🥣", rating: 5.5, amount: "2 mcg/serving" },
+                    { name: "Fortified Yogurt", emoji: "🥛", rating: 5, amount: "2 mcg/6oz" },
+                    { name: "Fortified Soy Milk", emoji: "🥛", rating: 5, amount: "2.9 mcg/cup" },
+                    { name: "Shrimp", emoji: "🦐", rating: 4.5, amount: "0.5 mcg/3oz" },
+                    { name: "Cheese", emoji: "🧀", rating: 4, amount: "0.6 mcg/oz" },
+                    
+                    { name: "Pork", emoji: "🥩", rating: 3.5, amount: "0.5 mcg/3oz" }
+                ]
+            },
+            vitaminE: {
+                name: "Vitamin E",
+                emoji: "🌻",
+                color: "#8BC34A",
+                benefits: "Antioxidant, skin health, immune function, cell protection",
+                dailyValue: "15 mg",
+                foods: [
+                    { name: "Wheat Germ Oil", emoji: "🌾", rating: 10, amount: "20.3 mg/tbsp" },
+                    { name: "Sunflower Seeds", emoji: "🌻", rating: 9.5, amount: "7.4 mg/oz" },
+                    { name: "Almonds", emoji: "🌰", rating: 9, amount: "7.3 mg/oz" },
+                    { name: "Hazelnuts", emoji: "🌰", rating: 8, amount: "4.3 mg/oz" },
+                    { name: "Peanuts", emoji: "🥜", rating: 7, amount: "2.4 mg/oz" },
+                    { name: "Spinach", emoji: "🥬", rating: 7, amount: "3.7 mg/cup" },
+                    { name: "Avocado", emoji: "🥑", rating: 6.5, amount: "4.2 mg/avocado" },
+                    { name: "Swiss Chard", emoji: "🥬", rating: 6.5, amount: "3.3 mg/cup" },
+                    { name: "Pine Nuts", emoji: "🌰", rating: 6, amount: "2.6 mg/oz" },
+                    { name: "Butternut Squash", emoji: "🎃", rating: 6, amount: "2.6 mg/cup" },
+                    { name: "Olive Oil", emoji: "🫒", rating: 6, amount: "1.9 mg/tbsp" },
+                    { name: "Broccoli", emoji: "🥦", rating: 5.5, amount: "2.3 mg/cup" },
+                    { name: "Trout", emoji: "🐟", rating: 5.5, amount: "2 mg/3oz" },
+                    { name: "Kiwi", emoji: "🥝", rating: 5, amount: "2.6 mg/cup" },
+                    { name: "Mango", emoji: "🥭", rating: 5, amount: "2.3 mg/cup" },
+                    { name: "Tomato", emoji: "🍅", rating: 4.5, amount: "1.3 mg/cup" },
+                    { name: "Pumpkin", emoji: "🎃", rating: 4.5, amount: "2 mg/cup" },
+                    { name: "Red Bell Pepper", emoji: "🫑", rating: 4.5, amount: "1.6 mg/cup" },
+                    { name: "Asparagus", emoji: "🌿", rating: 4, amount: "1.5 mg/cup" },
+                    { name: "Blackberries", emoji: "🫐", rating: 4, amount: "1.7 mg/cup" }
+                ]
+            },
+            vitaminK: {
+                name: "Vitamin K",
+                emoji: "🥬",
+                color: "#4CAF50",
+                benefits: "Blood clotting, bone health, heart health, wound healing",
+                dailyValue: "120 mcg",
+                foods: [
+                    { name: "Kale", emoji: "🥗", rating: 10, amount: "1062 mcg/cup" },
+                    { name: "Collard Greens", emoji: "🥬", rating: 9.5, amount: "1059 mcg/cup" },
+                    { name: "Spinach", emoji: "🥬", rating: 9.5, amount: "888 mcg/cup" },
+                    { name: "Turnip Greens", emoji: "🥬", rating: 9, amount: "529 mcg/cup" },
+                    { name: "Swiss Chard", emoji: "🥬", rating: 9, amount: "573 mcg/cup" },
+                    { name: "Parsley", emoji: "🌿", rating: 8.5, amount: "984 mcg/cup" },
+                    { name: "Broccoli", emoji: "🥦", rating: 8, amount: "220 mcg/cup" },
+                    { name: "Brussels Sprouts", emoji: "🥬", rating: 8, amount: "219 mcg/cup" },
+                    { name: "Cabbage", emoji: "🥬", rating: 7, amount: "163 mcg/cup" },
+                    { name: "Asparagus", emoji: "🌿", rating: 6.5, amount: "91 mcg/cup" },
+                    { name: "Lettuce", emoji: "🥬", rating: 6, amount: "62 mcg/cup" },
+                    { name: "Green Beans", emoji: "🫛", rating: 5.5, amount: "60 mcg/cup" },
+                    { name: "Prunes", emoji: "🫐", rating: 5, amount: "52 mcg/cup" },
+                    { name: "Kiwi", emoji: "🥝", rating: 5, amount: "73 mcg/cup" },
+                    { name: "Avocado", emoji: "🥑", rating: 5, amount: "42 mcg/avocado" },
+                    { name: "Peas", emoji: "🟢", rating: 4, amount: "36 mcg/cup" },
+                    { name: "Cucumber", emoji: "🥒", rating: 4, amount: "17 mcg/cup" },
+                    { name: "Blueberries", emoji: "🫐", rating: 4, amount: "29 mcg/cup" },
+                    { name: "Celery", emoji: "🥬", rating: 3.5, amount: "30 mcg/cup" },
+                    { name: "Carrots", emoji: "🥕", rating: 3, amount: "17 mcg/cup" }
+                ]
+            },
+            iron: {
+                name: "Iron",
+                emoji: "🫘",
+                color: "#795548",
+                benefits: "Oxygen transport, energy production, immune function, brain health",
+                dailyValue: "18 mg",
+                foods: [
+                    { name: "Clams", emoji: "🦪", rating: 10, amount: "23.8 mg/3oz" },
+                    { name: "Oysters", emoji: "🦪", rating: 9.5, amount: "7.8 mg/3oz" },
+                    
+                    { name: "Fortified Cereals", emoji: "🥣", rating: 8.5, amount: "18 mg/serving" },
+                    { name: "Lentils", emoji: "🫘", rating: 8, amount: "6.6 mg/cup" },
+                    { name: "Spinach", emoji: "🥬", rating: 7.5, amount: "6.4 mg/cup" },
+                    { name: "White Beans", emoji: "🫘", rating: 7.5, amount: "6.6 mg/cup" },
+                    { name: "Chickpeas", emoji: "🫘", rating: 7, amount: "4.7 mg/cup" },
+                    { name: "Dark Chocolate", emoji: "🍫", rating: 6.5, amount: "3.4 mg/oz" },
+                    { name: "Kidney Beans", emoji: "🫘", rating: 6.5, amount: "5.2 mg/cup" },
+                    { name: "Tofu", emoji: "🍱", rating: 6.5, amount: "3.4 mg/half cup" },
+                    
+                    { name: "Pumpkin Seeds", emoji: "🌰", rating: 6, amount: "2.5 mg/oz" },
+                    { name: "Prune Juice", emoji: "🫐", rating: 5.5, amount: "3 mg/cup" },
+                    { name: "Quinoa", emoji: "🌾", rating: 5.5, amount: "2.8 mg/cup" },
+                    { name: "Sardines", emoji: "🐟", rating: 5, amount: "2.5 mg/3oz" },
+                    { name: "Edamame", emoji: "🫛", rating: 5, amount: "3.5 mg/cup" },
+                    { name: "Turkey", emoji: "🦃", rating: 5, amount: "1.4 mg/3oz" },
+                    { name: "Cashews", emoji: "🥜", rating: 4.5, amount: "1.9 mg/oz" },
+                    { name: "Chicken", emoji: "🍗", rating: 4, amount: "1.3 mg/3oz" }
+                ]
+            },
+            zinc: {
+                name: "Zinc",
+                emoji: "🦪",
+                color: "#607D8B",
+                benefits: "Immune function, wound healing, protein synthesis, taste/smell",
+                dailyValue: "11 mg",
+                foods: [
+                    { name: "Oysters", emoji: "🦪", rating: 10, amount: "74 mg/3oz" },
+                    
+                    { name: "Crab", emoji: "🦀", rating: 8.5, amount: "6.5 mg/3oz" },
+                    { name: "Lobster", emoji: "🦞", rating: 8, amount: "3.4 mg/3oz" },
+                    { name: "Pumpkin Seeds", emoji: "🌰", rating: 7.5, amount: "2.2 mg/oz" },
+                    { name: "Chickpeas", emoji: "🫘", rating: 7, amount: "2.5 mg/cup" },
+                    { name: "Cashews", emoji: "🥜", rating: 6.5, amount: "1.6 mg/oz" },
+                    { name: "Chicken", emoji: "🍗", rating: 6.5, amount: "2.4 mg/3oz" },
+                    { name: "Hemp Seeds", emoji: "🌰", rating: 6, amount: "3 mg/oz" },
+                    { name: "Swiss Cheese", emoji: "🧀", rating: 6, amount: "1.2 mg/oz" },
+                    { name: "Greek Yogurt", emoji: "🥛", rating: 6, amount: "1.7 mg/cup" },
+                    { name: "Lentils", emoji: "🫘", rating: 6, amount: "2.5 mg/cup" },
+                    { name: "Oatmeal", emoji: "🥣", rating: 5.5, amount: "2.3 mg/cup" },
+                    { name: "Turkey", emoji: "🦃", rating: 5.5, amount: "3 mg/3oz" },
+                    { name: "Kidney Beans", emoji: "🫘", rating: 5.5, amount: "1.8 mg/cup" },
+                    { name: "Almonds", emoji: "🌰", rating: 5.5, amount: "0.9 mg/oz" },
+                    { name: "Milk", emoji: "🥛", rating: 5, amount: "1 mg/cup" },
+                    { name: "Eggs", emoji: "🥚", rating: 4.5, amount: "0.6 mg/egg" },
+                    { name: "Spinach", emoji: "🥬", rating: 4, amount: "1.4 mg/cup" },
+                    { name: "Mushrooms", emoji: "🍄", rating: 4, amount: "0.9 mg/cup" }
+                ]
+            },
+            magnesium: {
+                name: "Magnesium",
+                emoji: "🌰",
+                color: "#9C27B0",
+                benefits: "Muscle function, nerve function, blood sugar control, energy",
+                dailyValue: "420 mg",
+                foods: [
+                    { name: "Pumpkin Seeds", emoji: "🌰", rating: 10, amount: "156 mg/oz" },
+                    { name: "Chia Seeds", emoji: "🌰", rating: 9.5, amount: "111 mg/oz" },
+                    { name: "Almonds", emoji: "🌰", rating: 9, amount: "80 mg/oz" },
+                    { name: "Spinach", emoji: "🥬", rating: 8.5, amount: "157 mg/cup" },
+                    { name: "Cashews", emoji: "🥜", rating: 8, amount: "74 mg/oz" },
+                    { name: "Black Beans", emoji: "🫘", rating: 7.5, amount: "120 mg/cup" },
+                    { name: "Edamame", emoji: "🫛", rating: 7, amount: "100 mg/cup" },
+                    { name: "Dark Chocolate", emoji: "🍫", rating: 7, amount: "65 mg/oz" },
+                    { name: "Quinoa", emoji: "🌾", rating: 6.5, amount: "118 mg/cup" },
+                    { name: "Avocado", emoji: "🥑", rating: 6.5, amount: "58 mg/avocado" },
+                    { name: "Swiss Chard", emoji: "🥬", rating: 6.5, amount: "150 mg/cup" },
+                    { name: "Brown Rice", emoji: "🍚", rating: 6, amount: "86 mg/cup" },
+                    { name: "Brazil Nuts", emoji: "🌰", rating: 6, amount: "107 mg/oz" },
+                    { name: "Salmon", emoji: "🐟", rating: 6, amount: "26 mg/3oz" },
+                    { name: "Peanuts", emoji: "🥜", rating: 5.5, amount: "49 mg/oz" },
+                    { name: "Oatmeal", emoji: "🥣", rating: 5.5, amount: "63 mg/cup" },
+                    { name: "Kidney Beans", emoji: "🫘", rating: 5.5, amount: "74 mg/cup" },
+                    { name: "Banana", emoji: "🍌", rating: 5, amount: "32 mg/medium" },
+                    { name: "Tofu", emoji: "🍱", rating: 5, amount: "37 mg/half cup" },
+                    { name: "Potato", emoji: "🥔", rating: 4, amount: "48 mg/medium" }
+                ]
+            },
+            selenium: {
+                name: "Selenium",
+                emoji: "🌰",
+                color: "#FF5722",
+                benefits: "Thyroid function, antioxidant, immune health, reproductive health",
+                dailyValue: "55 mcg",
+                foods: [
+                    { name: "Brazil Nuts", emoji: "🌰", rating: 10, amount: "544 mcg/oz (1-2 nuts!)" },
+                    { name: "Tuna", emoji: "🐟", rating: 9, amount: "92 mcg/3oz" },
+                    { name: "Halibut", emoji: "🐟", rating: 8.5, amount: "47 mcg/3oz" },
+                    { name: "Sardines", emoji: "🐟", rating: 8, amount: "45 mcg/3oz" },
+                    { name: "Shrimp", emoji: "🦐", rating: 7.5, amount: "40 mcg/3oz" },
+                    { name: "Chicken", emoji: "🍗", rating: 7, amount: "22 mcg/3oz" },
+                    { name: "Turkey", emoji: "🦃", rating: 7, amount: "24 mcg/3oz" },
+                    
+                    { name: "Eggs", emoji: "🥚", rating: 6.5, amount: "20 mcg/egg" },
+                    { name: "Cottage Cheese", emoji: "🧀", rating: 6, amount: "20 mcg/cup" },
+                    { name: "Brown Rice", emoji: "🍚", rating: 6, amount: "19 mcg/cup" },
+                    { name: "Sunflower Seeds", emoji: "🌻", rating: 5.5, amount: "19 mcg/oz" },
+                    { name: "Mushrooms", emoji: "🍄", rating: 5.5, amount: "15 mcg/cup" },
+                    { name: "Oatmeal", emoji: "🥣", rating: 5, amount: "13 mcg/cup" },
+                    { name: "Spinach", emoji: "🥬", rating: 4.5, amount: "11 mcg/cup" },
+                    { name: "Lentils", emoji: "🫘", rating: 4.5, amount: "6 mcg/cup" },
+                    { name: "Cashews", emoji: "🥜", rating: 4.5, amount: "6 mcg/oz" },
+                    { name: "Milk", emoji: "🥛", rating: 4, amount: "8 mcg/cup" },
+                    { name: "Whole Wheat Bread", emoji: "🍞", rating: 4, amount: "13 mcg/2 slices" },
+                    { name: "Asparagus", emoji: "🌿", rating: 4, amount: "6 mcg/cup" }
+                ]
+            },
+            protein: {
+                name: "Protein",
+                emoji: "🍗",
+                color: "#E53935",
+                benefits: "Muscle building, tissue repair, enzyme production, immune function",
+                dailyValue: "50g",
+                foods: [
+                    { name: "Chicken Breast", emoji: "🍗", rating: 9, amount: "31g/3oz" },
+                    { name: "Turkey Breast", emoji: "🦃", rating: 9, amount: "26g/3oz" },
+                    { name: "Tuna", emoji: "🐟", rating: 9, amount: "25g/3oz" },
+                    { name: "Salmon", emoji: "🐟", rating: 9, amount: "22g/3oz" },
+                    
+                    { name: "Greek Yogurt", emoji: "🥛", rating: 8, amount: "17g/cup" },
+                    { name: "Eggs", emoji: "🥚", rating: 8, amount: "6g/egg" },
+                    { name: "Shrimp", emoji: "🦐", rating: 8, amount: "18g/3oz" },
+                    { name: "Lentils", emoji: "🫘", rating: 7.5, amount: "18g/cup" },
+                    { name: "Cottage Cheese", emoji: "🧀", rating: 7.5, amount: "14g/half cup" },
+                    { name: "Chickpeas", emoji: "🫘", rating: 7, amount: "15g/cup" },
+                    { name: "Tofu", emoji: "🍱", rating: 7, amount: "10g/half cup" },
+                    { name: "Tempeh", emoji: "🍱", rating: 7, amount: "16g/3oz" },
+                    { name: "Sardines", emoji: "🐟", rating: 7, amount: "21g/3oz" },
+                    { name: "Edamame", emoji: "🫛", rating: 7, amount: "17g/cup" },
+                    { name: "Black Beans", emoji: "🫘", rating: 6.5, amount: "15g/cup" },
+                    { name: "Hemp Seeds", emoji: "🌰", rating: 6, amount: "10g/oz" },
+                    { name: "Almonds", emoji: "🌰", rating: 6, amount: "6g/oz" },
+                    { name: "Peanuts", emoji: "🥜", rating: 6, amount: "7g/oz" },
+                    { name: "Quinoa", emoji: "🌾", rating: 5.5, amount: "8g/cup" }
+                ]
+            },
+            fiber: {
+                name: "Fiber",
+                emoji: "🥦",
+                color: "#388E3C",
+                benefits: "Digestive health, blood sugar control, cholesterol, satiety",
+                dailyValue: "28g",
+                foods: [
+                    { name: "Chia Seeds", emoji: "🌰", rating: 10, amount: "10g/oz" },
+                    { name: "Lentils", emoji: "🫘", rating: 9.5, amount: "16g/cup" },
+                    { name: "Black Beans", emoji: "🫘", rating: 9, amount: "15g/cup" },
+                    { name: "Split Peas", emoji: "🟢", rating: 8.5, amount: "16g/cup" },
+                    { name: "Chickpeas", emoji: "🫘", rating: 8.5, amount: "12.5g/cup" },
+                    { name: "Artichokes", emoji: "🌿", rating: 8.5, amount: "10g/medium" },
+                    { name: "Avocado", emoji: "🥑", rating: 8, amount: "10g/avocado" },
+                    { name: "Raspberries", emoji: "🍇", rating: 8, amount: "8g/cup" },
+                    { name: "Flaxseeds", emoji: "🌰", rating: 8, amount: "8g/oz" },
+                    { name: "Pear", emoji: "🍐", rating: 7.5, amount: "6g/medium" },
+                    { name: "Broccoli", emoji: "🥦", rating: 7, amount: "5g/cup" },
+                    { name: "Quinoa", emoji: "🌾", rating: 7, amount: "5g/cup" },
+                    { name: "Oatmeal", emoji: "🥣", rating: 7, amount: "4g/cup" },
+                    { name: "Almonds", emoji: "🌰", rating: 6.5, amount: "3.5g/oz" },
+                    { name: "Brussels Sprouts", emoji: "🥬", rating: 6.5, amount: "4g/cup" },
+                    { name: "Apple", emoji: "🍎", rating: 6, amount: "4.5g/medium" },
+                    { name: "Sweet Potato", emoji: "🍠", rating: 6, amount: "4g/medium" },
+                    { name: "Brown Rice", emoji: "🍚", rating: 5.5, amount: "3.5g/cup" },
+                    { name: "Carrots", emoji: "🥕", rating: 5, amount: "3.5g/cup" },
+                    { name: "Banana", emoji: "🍌", rating: 4.5, amount: "3g/medium" }
+                ]
+            },
+            omega3: {
+                name: "Omega-3 Fatty Acids",
+                emoji: "🐟",
+                color: "#0288D1",
+                benefits: "Brain health, heart health, anti-inflammatory, mood",
+                dailyValue: "1.6g ALA",
+                foods: [
+                    { name: "Salmon", emoji: "🐟", rating: 10, amount: "2.3g/3oz" },
+                    { name: "Mackerel", emoji: "🐟", rating: 9.5, amount: "2.5g/3oz" },
+                    { name: "Cod Liver Oil", emoji: "🐟", rating: 9.5, amount: "2.4g/tsp" },
+                    { name: "Chia Seeds", emoji: "🌰", rating: 9, amount: "5g ALA/oz" },
+                    { name: "Flaxseeds", emoji: "🌰", rating: 9, amount: "6.5g ALA/oz" },
+                    { name: "Sardines", emoji: "🐟", rating: 9, amount: "1.8g/3oz" },
+                    { name: "Walnuts", emoji: "🌰", rating: 8.5, amount: "2.6g ALA/oz" },
+                    { name: "Herring", emoji: "🐟", rating: 8, amount: "1.7g/3oz" },
+                    { name: "Anchovies", emoji: "🐟", rating: 8, amount: "1.4g/oz" },
+                    { name: "Trout", emoji: "🐟", rating: 7.5, amount: "1g/3oz" },
+                    { name: "Hemp Seeds", emoji: "🌰", rating: 7, amount: "2.6g ALA/oz" },
+                    { name: "Tuna (fresh)", emoji: "🐟", rating: 7, amount: "0.9g/3oz" },
+                    { name: "Caviar", emoji: "🐟", rating: 7, amount: "1g/tbsp" },
+                    { name: "Oysters", emoji: "🦪", rating: 6.5, amount: "0.7g/3oz" },
+                    { name: "Seaweed", emoji: "🌿", rating: 5.5, amount: "varies" },
+                    { name: "Canola Oil", emoji: "🫒", rating: 5, amount: "1.3g ALA/tbsp" },
+                    { name: "Edamame", emoji: "🫛", rating: 5, amount: "0.3g ALA/cup" },
+                    { name: "Brussels Sprouts", emoji: "🥬", rating: 4.5, amount: "0.3g ALA/cup" },
+                    { name: "Navy Beans", emoji: "🫘", rating: 4, amount: "0.3g ALA/cup" },
+                    { name: "Spinach", emoji: "🥬", rating: 4, amount: "0.1g ALA/cup" }
+                ]
+            },
+            antioxidants: {
+                name: "Antioxidants",
+                emoji: "🫐",
+                color: "#7B1FA2",
+                benefits: "Cell protection, anti-aging, immune support, disease prevention",
+                dailyValue: "Varies",
+                foods: [
+                    { name: "Wild Blueberries", emoji: "🫐", rating: 10, amount: "13,427 ORAC/cup" },
+                    { name: "Dark Chocolate", emoji: "🍫", rating: 9.5, amount: "20,816 ORAC/100g" },
+                    { name: "Pecans", emoji: "🌰", rating: 9, amount: "17,940 ORAC/100g" },
+                    { name: "Elderberries", emoji: "🫐", rating: 8.5, amount: "14,697 ORAC/cup" },
+                    { name: "Artichokes", emoji: "🌿", rating: 8.5, amount: "9,416 ORAC/cup" },
+                    { name: "Kidney Beans", emoji: "🫘", rating: 8, amount: "8,606 ORAC/cup" },
+                    { name: "Turmeric", emoji: "🧡", rating: 8, amount: "127,068 ORAC/100g" },
+                    { name: "Cranberries", emoji: "🍒", rating: 8, amount: "9,584 ORAC/cup" },
+                    { name: "Blackberries", emoji: "🫐", rating: 7.5, amount: "5,905 ORAC/cup" },
+                    { name: "Cilantro", emoji: "🌿", rating: 7.5, amount: "5,141 ORAC/cup" },
+                    { name: "Goji Berries", emoji: "🍒", rating: 7.5, amount: "3,290 ORAC/oz" },
+                    { name: "Raspberries", emoji: "🍇", rating: 7, amount: "5,065 ORAC/cup" },
+                    { name: "Strawberries", emoji: "🍓", rating: 7, amount: "4,302 ORAC/cup" },
+                    { name: "Walnuts", emoji: "🌰", rating: 6.5, amount: "13,541 ORAC/100g" },
+                    { name: "Red Cabbage", emoji: "🥬", rating: 6.5, amount: "2,496 ORAC/cup" },
+                    { name: "Spinach", emoji: "🥬", rating: 6.5, amount: "1,513 ORAC/cup" },
+                    { name: "Cherries", emoji: "🍒", rating: 6, amount: "3,747 ORAC/cup" },
+                    { name: "Pomegranate", emoji: "🍎", rating: 6, amount: "4,479 ORAC/fruit" },
+                    { name: "Beets", emoji: "🍠", rating: 6, amount: "1,776 ORAC/cup" },
+                    { name: "Green Tea", emoji: "🍵", rating: 5.5, amount: "1,253 ORAC/cup" }
+                ]
+            },
+            probiotics: {
+                name: "Probiotics",
+                emoji: "🥛",
+                color: "#00BCD4",
+                benefits: "Gut health, immune function, nutrient absorption, mental health",
+                dailyValue: "1-10 billion CFU",
+                foods: [
+                    { name: "Kefir", emoji: "🥛", rating: 10, amount: "12+ strains/cup" },
+                    { name: "Greek Yogurt", emoji: "🥛", rating: 9, amount: "Multi-strain/cup" },
+                    { name: "Sauerkraut (raw)", emoji: "🥬", rating: 8.5, amount: "28+ strains/serving" },
+                    { name: "Kimchi", emoji: "🥬", rating: 8.5, amount: "Billions CFU/serving" },
+                    { name: "Miso", emoji: "🍜", rating: 8, amount: "High CFU/tbsp" },
+                    { name: "Tempeh", emoji: "🍱", rating: 7.5, amount: "Moderate CFU/serving" },
+                    { name: "Natto", emoji: "🫘", rating: 7, amount: "High CFU, unique strains" },
+                    { name: "Kombucha", emoji: "🍵", rating: 7, amount: "Varies, millions CFU" },
+                    { name: "Water Kefir", emoji: "💧", rating: 7, amount: "Non-dairy probiotic" },
+                    { name: "Skyr", emoji: "🥛", rating: 7, amount: "Icelandic yogurt" },
+                    { name: "Pickles (fermented)", emoji: "🥒", rating: 6.5, amount: "Moderate CFU" },
+                    { name: "Buttermilk", emoji: "🥛", rating: 6.5, amount: "Multiple strains" },
+                    { name: "Kvass", emoji: "🍺", rating: 6, amount: "Fermented beet drink" },
+                    { name: "Lassi", emoji: "🥛", rating: 6, amount: "Indian yogurt drink" },
+                    { name: "Idli/Dosa Batter", emoji: "🍱", rating: 5.5, amount: "Fermented rice/lentil" },
+                    { name: "Aged Cheese", emoji: "🧀", rating: 5.5, amount: "Some live cultures" },
+                    { name: "Cottage Cheese", emoji: "🧀", rating: 5, amount: "Some strains" },
+                    { name: "Raw Cheese", emoji: "🧀", rating: 5, amount: "Unpasteurized" },
+                    { name: "Sourdough Bread", emoji: "🍞", rating: 4.5, amount: "Fermented" },
+                    { name: "Apple Cider Vinegar", emoji: "🍎", rating: 4.5, amount: "With 'mother'" }
+                ]
+            }
+        };
+
+        // ============ FOODS DATA FOR PIE CHARTS (50 popular foods) ============
+        const foodsWithPieCharts = [
+            { id: 1, name: "Chicken Breast", emoji: "🍗", category: "proteins", serving: "100g", calories: 165, nutrients: [{ name: "Protein", value: 58, color: "#E53935" }, { name: "B3 Niacin", value: 14, color: "#7B1FA2" }, { name: "B6", value: 10, color: "#9C27B0" }, { name: "Selenium", value: 8, color: "#FF9800" }, { name: "Phosphorus", value: 6, color: "#4CAF50" }, { name: "B12", value: 4, color: "#E91E63" }] },
+            { id: 2, name: "Salmon", emoji: "🐟", category: "proteins", serving: "100g", calories: 208, nutrients: [{ name: "Protein", value: 35, color: "#E53935" }, { name: "Omega-3", value: 28, color: "#0288D1" }, { name: "B12", value: 15, color: "#E91E63" }, { name: "Vitamin D", value: 10, color: "#FFC107" }, { name: "Selenium", value: 7, color: "#FF9800" }, { name: "B6", value: 5, color: "#9C27B0" }] },
+            { id: 3, name: "Eggs", emoji: "🥚", category: "proteins", serving: "2 large", calories: 156, nutrients: [{ name: "Protein", value: 30, color: "#E53935" }, { name: "Choline", value: 22, color: "#673AB7" }, { name: "B12", value: 18, color: "#E91E63" }, { name: "Selenium", value: 12, color: "#FF9800" }, { name: "Vitamin D", value: 10, color: "#FFC107" }, { name: "Riboflavin", value: 8, color: "#F4D03F" }] },
+            { id: 4, name: "Greek Yogurt", emoji: "🥛", category: "dairy", serving: "1 cup", calories: 146, nutrients: [{ name: "Protein", value: 38, color: "#E53935" }, { name: "Calcium", value: 22, color: "#78909C" }, { name: "Probiotics", value: 18, color: "#00BCD4" }, { name: "B12", value: 12, color: "#E91E63" }, { name: "Phosphorus", value: 6, color: "#4CAF50" }, { name: "Potassium", value: 4, color: "#FFEB3B" }] },
+            { id: 5, name: "Almonds", emoji: "🌰", category: "nuts", serving: "1 oz", calories: 164, nutrients: [{ name: "Vitamin E", value: 38, color: "#8BC34A" }, { name: "Magnesium", value: 22, color: "#9C27B0" }, { name: "Fiber", value: 14, color: "#388E3C" }, { name: "Protein", value: 12, color: "#E53935" }, { name: "Riboflavin", value: 8, color: "#F4D03F" }, { name: "Calcium", value: 6, color: "#78909C" }] },
+            { id: 6, name: "Spinach", emoji: "🥬", category: "vegetables", serving: "1 cup cooked", calories: 41, nutrients: [{ name: "Vitamin K", value: 40, color: "#4CAF50" }, { name: "Vitamin A", value: 22, color: "#FF6B35" }, { name: "Folate", value: 14, color: "#27AE60" }, { name: "Iron", value: 10, color: "#795548" }, { name: "Magnesium", value: 8, color: "#9C27B0" }, { name: "Vitamin C", value: 6, color: "#FF9800" }] },
+            { id: 7, name: "Lentils", emoji: "🫘", category: "legumes", serving: "1 cup", calories: 230, nutrients: [{ name: "Fiber", value: 28, color: "#388E3C" }, { name: "Protein", value: 24, color: "#E53935" }, { name: "Folate", value: 22, color: "#27AE60" }, { name: "Iron", value: 12, color: "#795548" }, { name: "Manganese", value: 8, color: "#6D4C41" }, { name: "Potassium", value: 6, color: "#FFEB3B" }] },
+            { id: 8, name: "Avocado", emoji: "🥑", category: "fruits", serving: "1 medium", calories: 322, nutrients: [{ name: "Healthy Fats", value: 35, color: "#8BC34A" }, { name: "Fiber", value: 22, color: "#388E3C" }, { name: "Potassium", value: 18, color: "#FFEB3B" }, { name: "Folate", value: 12, color: "#27AE60" }, { name: "Vitamin K", value: 8, color: "#4CAF50" }, { name: "Vitamin E", value: 5, color: "#8BC34A" }] },
+            { id: 9, name: "Broccoli", emoji: "🥦", category: "vegetables", serving: "1 cup", calories: 55, nutrients: [{ name: "Vitamin C", value: 30, color: "#FF9800" }, { name: "Vitamin K", value: 25, color: "#4CAF50" }, { name: "Folate", value: 15, color: "#27AE60" }, { name: "Fiber", value: 12, color: "#388E3C" }, { name: "Vitamin A", value: 10, color: "#FF6B35" }, { name: "Potassium", value: 8, color: "#FFEB3B" }] },
+            { id: 10, name: "Sweet Potato", emoji: "🍠", category: "vegetables", serving: "1 medium", calories: 103, nutrients: [{ name: "Vitamin A", value: 45, color: "#FF6B35" }, { name: "Fiber", value: 18, color: "#388E3C" }, { name: "Potassium", value: 14, color: "#FFEB3B" }, { name: "Vitamin C", value: 10, color: "#FF9800" }, { name: "Manganese", value: 8, color: "#6D4C41" }, { name: "B6", value: 5, color: "#9C27B0" }] },
+            { id: 11, name: "Blueberries", emoji: "🫐", category: "fruits", serving: "1 cup", calories: 84, nutrients: [{ name: "Antioxidants", value: 45, color: "#7B1FA2" }, { name: "Vitamin K", value: 20, color: "#4CAF50" }, { name: "Vitamin C", value: 15, color: "#FF9800" }, { name: "Fiber", value: 10, color: "#388E3C" }, { name: "Manganese", value: 6, color: "#6D4C41" }, { name: "B6", value: 4, color: "#9C27B0" }] },
+            { id: 12, name: "Quinoa", emoji: "🌾", category: "grains", serving: "1 cup", calories: 222, nutrients: [{ name: "Protein", value: 28, color: "#E53935" }, { name: "Manganese", value: 22, color: "#6D4C41" }, { name: "Fiber", value: 18, color: "#388E3C" }, { name: "Phosphorus", value: 12, color: "#4CAF50" }, { name: "Magnesium", value: 12, color: "#9C27B0" }, { name: "Iron", value: 8, color: "#795548" }] },
+            { id: 13, name: "Brown Rice", emoji: "🍚", category: "grains", serving: "1 cup", calories: 216, nutrients: [{ name: "Manganese", value: 35, color: "#6D4C41" }, { name: "Fiber", value: 20, color: "#388E3C" }, { name: "Selenium", value: 15, color: "#FF9800" }, { name: "Magnesium", value: 12, color: "#9C27B0" }, { name: "B Vitamins", value: 10, color: "#7B1FA2" }, { name: "Phosphorus", value: 8, color: "#4CAF50" }] },
+            { id: 14, name: "Oats", emoji: "🥣", category: "grains", serving: "1 cup", calories: 158, nutrients: [{ name: "Fiber", value: 30, color: "#388E3C" }, { name: "Manganese", value: 25, color: "#6D4C41" }, { name: "Phosphorus", value: 15, color: "#4CAF50" }, { name: "Magnesium", value: 12, color: "#9C27B0" }, { name: "Iron", value: 10, color: "#795548" }, { name: "Zinc", value: 8, color: "#607D8B" }] },
+            { id: 15, name: "Walnuts", emoji: "🌰", category: "nuts", serving: "1 oz", calories: 185, nutrients: [{ name: "Omega-3", value: 38, color: "#0288D1" }, { name: "Antioxidants", value: 22, color: "#7B1FA2" }, { name: "Copper", value: 14, color: "#D4A574" }, { name: "Manganese", value: 12, color: "#6D4C41" }, { name: "Protein", value: 8, color: "#E53935" }, { name: "Fiber", value: 6, color: "#388E3C" }] },
+            { id: 16, name: "Chia Seeds", emoji: "🌰", category: "nuts", serving: "1 oz", calories: 138, nutrients: [{ name: "Fiber", value: 35, color: "#388E3C" }, { name: "Omega-3", value: 28, color: "#0288D1" }, { name: "Calcium", value: 14, color: "#78909C" }, { name: "Magnesium", value: 10, color: "#9C27B0" }, { name: "Phosphorus", value: 8, color: "#4CAF50" }, { name: "Protein", value: 5, color: "#E53935" }] },
+            { id: 17, name: "Banana", emoji: "🍌", category: "fruits", serving: "1 medium", calories: 105, nutrients: [{ name: "Potassium", value: 35, color: "#FFEB3B" }, { name: "B6", value: 25, color: "#9C27B0" }, { name: "Fiber", value: 15, color: "#388E3C" }, { name: "Vitamin C", value: 12, color: "#FF9800" }, { name: "Manganese", value: 8, color: "#6D4C41" }, { name: "Magnesium", value: 5, color: "#9C27B0" }] },
+            { id: 18, name: "Carrots", emoji: "🥕", category: "vegetables", serving: "1 cup", calories: 52, nutrients: [{ name: "Vitamin A", value: 55, color: "#FF6B35" }, { name: "Fiber", value: 15, color: "#388E3C" }, { name: "Vitamin K", value: 10, color: "#4CAF50" }, { name: "Potassium", value: 8, color: "#FFEB3B" }, { name: "Vitamin C", value: 7, color: "#FF9800" }, { name: "B6", value: 5, color: "#9C27B0" }] },
+            { id: 19, name: "Chickpeas", emoji: "🫘", category: "legumes", serving: "1 cup", calories: 269, nutrients: [{ name: "Fiber", value: 25, color: "#388E3C" }, { name: "Protein", value: 22, color: "#E53935" }, { name: "Folate", value: 18, color: "#27AE60" }, { name: "Manganese", value: 14, color: "#6D4C41" }, { name: "Iron", value: 12, color: "#795548" }, { name: "Zinc", value: 9, color: "#607D8B" }] },
+            { id: 20, name: "Kale", emoji: "🥗", category: "vegetables", serving: "1 cup", calories: 36, nutrients: [{ name: "Vitamin K", value: 45, color: "#4CAF50" }, { name: "Vitamin A", value: 20, color: "#FF6B35" }, { name: "Vitamin C", value: 15, color: "#FF9800" }, { name: "Manganese", value: 8, color: "#6D4C41" }, { name: "Calcium", value: 7, color: "#78909C" }, { name: "Antioxidants", value: 5, color: "#7B1FA2" }] },
+            { id: 21, name: "Tuna", emoji: "🐟", category: "proteins", serving: "100g", calories: 132, nutrients: [{ name: "Protein", value: 50, color: "#E53935" }, { name: "Selenium", value: 18, color: "#FF9800" }, { name: "B12", value: 14, color: "#E91E63" }, { name: "B3 Niacin", value: 8, color: "#7B1FA2" }, { name: "Omega-3", value: 6, color: "#0288D1" }, { name: "Vitamin D", value: 4, color: "#FFC107" }] },
+            { id: 22, name: "Turkey Breast", emoji: "🦃", category: "proteins", serving: "100g", calories: 135, nutrients: [{ name: "Protein", value: 55, color: "#E53935" }, { name: "B3 Niacin", value: 16, color: "#7B1FA2" }, { name: "Selenium", value: 12, color: "#FF9800" }, { name: "B6", value: 8, color: "#9C27B0" }, { name: "Zinc", value: 5, color: "#607D8B" }, { name: "Phosphorus", value: 4, color: "#4CAF50" }] },
+            { id: 23, name: "Sardines", emoji: "🐟", category: "proteins", serving: "100g", calories: 208, nutrients: [{ name: "Protein", value: 28, color: "#E53935" }, { name: "Omega-3", value: 25, color: "#0288D1" }, { name: "B12", value: 20, color: "#E91E63" }, { name: "Calcium", value: 12, color: "#78909C" }, { name: "Vitamin D", value: 10, color: "#FFC107" }, { name: "Selenium", value: 5, color: "#FF9800" }] },
+            { id: 24, name: "Oranges", emoji: "🍊", category: "fruits", serving: "1 large", calories: 86, nutrients: [{ name: "Vitamin C", value: 50, color: "#FF9800" }, { name: "Fiber", value: 18, color: "#388E3C" }, { name: "Folate", value: 12, color: "#27AE60" }, { name: "Potassium", value: 10, color: "#FFEB3B" }, { name: "Thiamine", value: 6, color: "#8B4513" }, { name: "Calcium", value: 4, color: "#78909C" }] },
+            { id: 25, name: "Strawberries", emoji: "🍓", category: "fruits", serving: "1 cup", calories: 49, nutrients: [{ name: "Vitamin C", value: 45, color: "#FF9800" }, { name: "Antioxidants", value: 22, color: "#7B1FA2" }, { name: "Manganese", value: 12, color: "#6D4C41" }, { name: "Fiber", value: 10, color: "#388E3C" }, { name: "Folate", value: 7, color: "#27AE60" }, { name: "Potassium", value: 4, color: "#FFEB3B" }] },
+            { id: 26, name: "Pumpkin Seeds", emoji: "🌰", category: "nuts", serving: "1 oz", calories: 158, nutrients: [{ name: "Magnesium", value: 35, color: "#9C27B0" }, { name: "Zinc", value: 22, color: "#607D8B" }, { name: "Iron", value: 15, color: "#795548" }, { name: "Protein", value: 12, color: "#E53935" }, { name: "Phosphorus", value: 10, color: "#4CAF50" }, { name: "Fiber", value: 6, color: "#388E3C" }] },
+            { id: 27, name: "Sunflower Seeds", emoji: "🌻", category: "nuts", serving: "1 oz", calories: 165, nutrients: [{ name: "Vitamin E", value: 38, color: "#8BC34A" }, { name: "Selenium", value: 20, color: "#FF9800" }, { name: "Thiamine", value: 14, color: "#8B4513" }, { name: "Magnesium", value: 12, color: "#9C27B0" }, { name: "Copper", value: 10, color: "#D4A574" }, { name: "Protein", value: 6, color: "#E53935" }] },
+            { id: 28, name: "Dark Chocolate", emoji: "🍫", category: "snacks", serving: "1 oz", calories: 170, nutrients: [{ name: "Antioxidants", value: 38, color: "#7B1FA2" }, { name: "Iron", value: 22, color: "#795548" }, { name: "Magnesium", value: 18, color: "#9C27B0" }, { name: "Copper", value: 12, color: "#D4A574" }, { name: "Fiber", value: 6, color: "#388E3C" }, { name: "Manganese", value: 4, color: "#6D4C41" }] },
+            { id: 29, name: "Black Beans", emoji: "🫘", category: "legumes", serving: "1 cup", calories: 227, nutrients: [{ name: "Fiber", value: 30, color: "#388E3C" }, { name: "Protein", value: 22, color: "#E53935" }, { name: "Folate", value: 18, color: "#27AE60" }, { name: "Magnesium", value: 12, color: "#9C27B0" }, { name: "Iron", value: 10, color: "#795548" }, { name: "Antioxidants", value: 8, color: "#7B1FA2" }] },
+            { id: 30, name: "Tomatoes", emoji: "🍅", category: "vegetables", serving: "1 cup", calories: 32, nutrients: [{ name: "Lycopene", value: 35, color: "#E53935" }, { name: "Vitamin C", value: 25, color: "#FF9800" }, { name: "Potassium", value: 15, color: "#FFEB3B" }, { name: "Vitamin K", value: 10, color: "#4CAF50" }, { name: "Vitamin A", value: 10, color: "#FF6B35" }, { name: "Folate", value: 5, color: "#27AE60" }] },
+            { id: 31, name: "Tofu", emoji: "🍱", category: "proteins", serving: "100g", calories: 144, nutrients: [{ name: "Protein", value: 38, color: "#E53935" }, { name: "Calcium", value: 22, color: "#78909C" }, { name: "Iron", value: 16, color: "#795548" }, { name: "Manganese", value: 10, color: "#6D4C41" }, { name: "Selenium", value: 8, color: "#FF9800" }, { name: "Phosphorus", value: 6, color: "#4CAF50" }] },
+            { id: 32, name: "Brazil Nuts", emoji: "🌰", category: "nuts", serving: "3 nuts", calories: 99, nutrients: [{ name: "Selenium", value: 55, color: "#FF9800" }, { name: "Magnesium", value: 15, color: "#9C27B0" }, { name: "Copper", value: 12, color: "#D4A574" }, { name: "Phosphorus", value: 8, color: "#4CAF50" }, { name: "Thiamine", value: 6, color: "#8B4513" }, { name: "Vitamin E", value: 4, color: "#8BC34A" }] },
+            { id: 33, name: "Cottage Cheese", emoji: "🧀", category: "dairy", serving: "1 cup", calories: 206, nutrients: [{ name: "Protein", value: 42, color: "#E53935" }, { name: "Calcium", value: 20, color: "#78909C" }, { name: "B12", value: 16, color: "#E91E63" }, { name: "Phosphorus", value: 12, color: "#4CAF50" }, { name: "Selenium", value: 6, color: "#FF9800" }, { name: "Riboflavin", value: 4, color: "#F4D03F" }] },
+            { id: 34, name: "Mango", emoji: "🥭", category: "fruits", serving: "1 cup", calories: 99, nutrients: [{ name: "Vitamin C", value: 35, color: "#FF9800" }, { name: "Vitamin A", value: 28, color: "#FF6B35" }, { name: "Folate", value: 14, color: "#27AE60" }, { name: "Fiber", value: 10, color: "#388E3C" }, { name: "B6", value: 8, color: "#9C27B0" }, { name: "Vitamin E", value: 5, color: "#8BC34A" }] },
+            { id: 35, name: "Red Bell Pepper", emoji: "🫑", category: "vegetables", serving: "1 large", calories: 43, nutrients: [{ name: "Vitamin C", value: 50, color: "#FF9800" }, { name: "Vitamin A", value: 22, color: "#FF6B35" }, { name: "Antioxidants", value: 12, color: "#7B1FA2" }, { name: "B6", value: 8, color: "#9C27B0" }, { name: "Folate", value: 5, color: "#27AE60" }, { name: "Vitamin E", value: 3, color: "#8BC34A" }] },
+            { id: 36, name: "Kiwi", emoji: "🥝", category: "fruits", serving: "2 medium", calories: 84, nutrients: [{ name: "Vitamin C", value: 45, color: "#FF9800" }, { name: "Vitamin K", value: 20, color: "#4CAF50" }, { name: "Fiber", value: 14, color: "#388E3C" }, { name: "Vitamin E", value: 10, color: "#8BC34A" }, { name: "Potassium", value: 7, color: "#FFEB3B" }, { name: "Folate", value: 4, color: "#27AE60" }] },
+            { id: 37, name: "Edamame", emoji: "🫛", category: "legumes", serving: "1 cup", calories: 188, nutrients: [{ name: "Protein", value: 32, color: "#E53935" }, { name: "Fiber", value: 18, color: "#388E3C" }, { name: "Folate", value: 16, color: "#27AE60" }, { name: "Vitamin K", value: 14, color: "#4CAF50" }, { name: "Iron", value: 12, color: "#795548" }, { name: "Magnesium", value: 8, color: "#9C27B0" }] },
+            { id: 38, name: "Cauliflower", emoji: "🥦", category: "vegetables", serving: "1 cup", calories: 29, nutrients: [{ name: "Vitamin C", value: 35, color: "#FF9800" }, { name: "Vitamin K", value: 22, color: "#4CAF50" }, { name: "Folate", value: 16, color: "#27AE60" }, { name: "Choline", value: 12, color: "#673AB7" }, { name: "Fiber", value: 10, color: "#388E3C" }, { name: "B6", value: 5, color: "#9C27B0" }] },
+            { id: 39, name: "Mushrooms", emoji: "🍄", category: "vegetables", serving: "1 cup", calories: 21, nutrients: [{ name: "B Vitamins", value: 32, color: "#7B1FA2" }, { name: "Selenium", value: 25, color: "#FF9800" }, { name: "Copper", value: 18, color: "#D4A574" }, { name: "Vitamin D", value: 12, color: "#FFC107" }, { name: "Potassium", value: 8, color: "#FFEB3B" }, { name: "Fiber", value: 5, color: "#388E3C" }] },
+            { id: 40, name: "Asparagus", emoji: "🌿", category: "vegetables", serving: "1 cup", calories: 40, nutrients: [{ name: "Folate", value: 35, color: "#27AE60" }, { name: "Vitamin K", value: 25, color: "#4CAF50" }, { name: "Thiamine", value: 15, color: "#8B4513" }, { name: "Fiber", value: 10, color: "#388E3C" }, { name: "Vitamin A", value: 8, color: "#FF6B35" }, { name: "Vitamin C", value: 7, color: "#FF9800" }] },
+            { id: 41, name: "Olive Oil", emoji: "🫒", category: "oils", serving: "1 tbsp", calories: 119, nutrients: [{ name: "Monounsaturated Fat", value: 55, color: "#8BC34A" }, { name: "Vitamin E", value: 22, color: "#8BC34A" }, { name: "Antioxidants", value: 15, color: "#7B1FA2" }, { name: "Vitamin K", value: 5, color: "#4CAF50" }, { name: "Polyphenols", value: 3, color: "#9C27B0" }] },
+            { id: 42, name: "Green Tea", emoji: "🍵", category: "beverages", serving: "1 cup", calories: 2, nutrients: [{ name: "Antioxidants", value: 45, color: "#7B1FA2" }, { name: "L-Theanine", value: 25, color: "#00BCD4" }, { name: "Catechins", value: 18, color: "#4CAF50" }, { name: "Caffeine", value: 8, color: "#795548" }, { name: "Fluoride", value: 4, color: "#607D8B" }] },
+            { id: 43, name: "Flaxseeds", emoji: "🌰", category: "nuts", serving: "1 oz", calories: 150, nutrients: [{ name: "Omega-3 ALA", value: 40, color: "#0288D1" }, { name: "Fiber", value: 28, color: "#388E3C" }, { name: "Thiamine", value: 12, color: "#8B4513" }, { name: "Magnesium", value: 10, color: "#9C27B0" }, { name: "Protein", value: 6, color: "#E53935" }, { name: "Copper", value: 4, color: "#D4A574" }] },
+            { id: 44, name: "Shrimp", emoji: "🦐", category: "proteins", serving: "100g", calories: 99, nutrients: [{ name: "Protein", value: 52, color: "#E53935" }, { name: "Selenium", value: 20, color: "#FF9800" }, { name: "B12", value: 14, color: "#E91E63" }, { name: "Phosphorus", value: 8, color: "#4CAF50" }, { name: "Zinc", value: 4, color: "#607D8B" }, { name: "Copper", value: 2, color: "#D4A574" }] },
+            { id: 45, name: "Brussels Sprouts", emoji: "🥬", category: "vegetables", serving: "1 cup", calories: 56, nutrients: [{ name: "Vitamin K", value: 35, color: "#4CAF50" }, { name: "Vitamin C", value: 28, color: "#FF9800" }, { name: "Folate", value: 14, color: "#27AE60" }, { name: "Fiber", value: 10, color: "#388E3C" }, { name: "Omega-3 ALA", value: 8, color: "#0288D1" }, { name: "Manganese", value: 5, color: "#6D4C41" }] },
+            { id: 46, name: "Garlic", emoji: "🧄", category: "vegetables", serving: "3 cloves", calories: 13, nutrients: [{ name: "Allicin", value: 35, color: "#E91E63" }, { name: "Manganese", value: 22, color: "#6D4C41" }, { name: "Vitamin C", value: 15, color: "#FF9800" }, { name: "Selenium", value: 12, color: "#FF9800" }, { name: "B6", value: 10, color: "#9C27B0" }, { name: "Fiber", value: 6, color: "#388E3C" }] },
+            { id: 47, name: "Apple", emoji: "🍎", category: "fruits", serving: "1 medium", calories: 95, nutrients: [{ name: "Fiber", value: 35, color: "#388E3C" }, { name: "Vitamin C", value: 25, color: "#FF9800" }, { name: "Antioxidants", value: 18, color: "#7B1FA2" }, { name: "Potassium", value: 12, color: "#FFEB3B" }, { name: "Vitamin K", value: 6, color: "#4CAF50" }, { name: "B6", value: 4, color: "#9C27B0" }] },
+            { id: 48, name: "Hemp Seeds", emoji: "🌰", category: "nuts", serving: "3 tbsp", calories: 166, nutrients: [{ name: "Protein", value: 30, color: "#E53935" }, { name: "Omega-3/6", value: 28, color: "#0288D1" }, { name: "Magnesium", value: 18, color: "#9C27B0" }, { name: "Zinc", value: 12, color: "#607D8B" }, { name: "Iron", value: 8, color: "#795548" }, { name: "Phosphorus", value: 4, color: "#4CAF50" }] },
+            { id: 49, name: "Hummus", emoji: "🫘", category: "snacks", serving: "1/4 cup", calories: 104, nutrients: [{ name: "Fiber", value: 28, color: "#388E3C" }, { name: "Protein", value: 22, color: "#E53935" }, { name: "Healthy Fats", value: 20, color: "#8BC34A" }, { name: "Iron", value: 12, color: "#795548" }, { name: "Folate", value: 10, color: "#27AE60" }, { name: "Manganese", value: 8, color: "#6D4C41" }] },
+            { id: 50, name: "Beets", emoji: "🍠", category: "vegetables", serving: "1 cup", calories: 75, nutrients: [{ name: "Folate", value: 30, color: "#27AE60" }, { name: "Manganese", value: 22, color: "#6D4C41" }, { name: "Potassium", value: 16, color: "#FFEB3B" }, { name: "Fiber", value: 12, color: "#388E3C" }, { name: "Vitamin C", value: 10, color: "#FF9800" }, { name: "Iron", value: 10, color: "#795548" }] }
+        ];
+
+        const categories = [
+            { id: 'all', name: 'All Foods', emoji: '🍽️' },
+            { id: 'proteins', name: 'Proteins', emoji: '🍗' },
+            { id: 'vegetables', name: 'Vegetables', emoji: '🥬' },
+            { id: 'fruits', name: 'Fruits', emoji: '🍎' },
+            { id: 'legumes', name: 'Legumes', emoji: '🫘' },
+            { id: 'nuts', name: 'Nuts & Seeds', emoji: '🌰' },
+            { id: 'grains', name: 'Grains', emoji: '🌾' },
+            { id: 'dairy', name: 'Dairy', emoji: '🥛' },
+            { id: 'snacks', name: 'Snacks', emoji: '🍫' }
+        ];
+
+        // Rating Bar Component
+        const RatingBar = ({ rating, color }) => {
+            const percentage = (rating / 10) * 100;
+            return (
+                <div className="rating-bar-container">
+                    <div className="rating-bar">
+                        <div 
+                            className="rating-fill" 
+                            style={{ 
+                                width: `${percentage}%`, 
+                                background: `linear-gradient(90deg, ${color}, ${color}88)`
+                            }} 
+                        />
+                    </div>
+                    <span className="rating-number" style={{ color }}>{rating}/10</span>
+                </div>
+            );
+        };
+
+        // Pie Chart Component
+        const PieChart = ({ nutrients }) => {
+            let cumulativePercentage = 0;
+            const segments = nutrients.map((nutrient, index) => {
+                const startAngle = cumulativePercentage * 3.6;
+                cumulativePercentage += nutrient.value;
+                const endAngle = cumulativePercentage * 3.6;
+                return { ...nutrient, startAngle, endAngle };
+            });
+
+            const createConicGradient = () => {
+                let gradient = 'conic-gradient(';
+                let currentAngle = 0;
+                nutrients.forEach((n, i) => {
+                    const endAngle = currentAngle + (n.value * 3.6);
+                    gradient += `${n.color} ${currentAngle}deg ${endAngle}deg`;
+                    if (i < nutrients.length - 1) gradient += ', ';
+                    currentAngle = endAngle;
+                });
+                gradient += ')';
+                return gradient;
+            };
+
+            return (
+                <div className="pie-chart-container">
+                    <div className="pie-chart" style={{ background: createConicGradient() }}>
+                        <div className="pie-chart-center" />
+                    </div>
+                    <div className="nutrient-legend">
+                        {nutrients.map((n, i) => (
+                            <div key={i} className="legend-item">
+                                <div className="legend-dot" style={{ background: n.color }} />
+                                <span className="legend-text">{n.name}</span>
+                                <span className="legend-value">{n.value}%</span>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            );
+        };
+
+        // Nutrient Page Component
+        const NutrientsPage = () => {
+            return (
+                <div>
+                    <div className="page-title">
+                        <h1>🧬 Nutrient Guide</h1>
+                        <p>20+ richest food sources for each nutrient with rating bars</p>
+                    </div>
+                    {Object.entries(nutrientsData).map(([key, nutrient], idx) => (
+                        <div 
+                            key={key} 
+                            className="nutrient-section"
+                            style={{ animationDelay: `${idx * 0.1}s` }}
+                        >
+                            <div className="nutrient-header">
+                                <div 
+                                    className="nutrient-icon" 
+                                    style={{ background: `${nutrient.color}22` }}
+                                >
+                                    {nutrient.emoji}
+                                </div>
+                                <div className="nutrient-info">
+                                    <h2>{nutrient.name}</h2>
+                                    <p>{nutrient.benefits}</p>
+                                </div>
+                                <div className="daily-value">
+                                    <span>Daily: {nutrient.dailyValue}</span>
+                                </div>
+                            </div>
+                            <div className="foods-rating-grid">
+                                {nutrient.foods.map((food, i) => (
+                                    <div key={i} className="food-rating-card">
+                                        <div className="food-emoji">{food.emoji}</div>
+                                        <div className="food-details">
+                                            <div className="food-name">{food.name}</div>
+                                            <div className="food-amount">{food.amount}</div>
+                                            <RatingBar rating={food.rating} color={nutrient.color} />
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    ))}
+                </div>
+            );
+        };
+
+
+
+
+
+        // Main App Component
+const App = () => {
+    return (
+        <div>
+            {/* HEADER */}
+            <header className="header">
+                <div className="header-content">
+                    <div className="logo">
+                        <span className="logo-icon">🥗</span>
+                        <span className="logo-text">NutriVita Pro</span>
+                    </div>
+                    
+
+                    <nav className="nav-tabs">
+                        <a href="nutrivita-pro.html" className="nav-tab active">
+                            🧬 Nutrients
+                        </a>
+                        <a href="foods-section.html" className="nav-tab">
+                            🍽️ Foods
+                        </a>
+                        <a href="diet-planner.html" className="nav-tab">
+                            📋 Diet Planner
+                        </a>
+                    </nav>
+                </div>
+            </header>
+
+            {/* PAGE CONTENT */}
+            <main className="main-container">
+                <NutrientsPage />
+            </main>
+        </div>
+    );
+};
+
+
+        ReactDOM.render(<App />, document.getElementById('root'));
+    </script>
+</body>
+</html>
